@@ -108,7 +108,7 @@ export function HomeFeed() {
       .catch(() => {
         if (!alive) return;
         setApiError(
-          "Could not reach the FastAPI backend. Start it with `uvicorn app.main:app --reload` inside `backend/`."
+          "Could not load stories from Supabase. Check frontend/.env.local and your network connection."
         );
       })
       .finally(() => {

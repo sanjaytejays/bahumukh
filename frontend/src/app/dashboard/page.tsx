@@ -14,7 +14,7 @@ import {
   ShieldCheck,
   Trash2,
 } from "lucide-react";
-import { api, API_BASE_URL, ApiError } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import type { AuthorStats, AuthorSubscriber, PostSummary } from "@/lib/types";
 import { useAuth } from "@/components/AuthProvider";
 import { PostCard } from "@/components/PostCard";
@@ -74,11 +74,8 @@ export default function DashboardPage() {
   const handleExportCsv = async () => {
     if (!accessToken) return;
     try {
-      const res = await fetch(`${API_BASE_URL}/api/newsletter/me/subscribers/export`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      if (!res.ok) throw new Error("Export failed");
-      const blob = await res.blob();
+      const csv = await api.exportSubscribersCsv();
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;

@@ -22,8 +22,8 @@ export function Footer() {
               </span>
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-              A calm, multifaceted journal for essays, engineering deep dives, design craft, and curious
-              stories — powered by Next.js, FastAPI, and Supabase.
+              A calm, multifaceted journal for essays, regional stories, post-mortems, and audio
+              companions — powered directly by Supabase.
             </p>
           </div>
 
@@ -89,7 +89,7 @@ export function Footer() {
           style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}
         >
           <p>© {new Date().getFullYear()} Bahumukh. Crafted for thoughtful reading.</p>
-          <p>Next.js · FastAPI · Supabase</p>
+          <p>Next.js · Flutter · Supabase</p>
         </div>
       </div>
     </footer>

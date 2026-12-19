@@ -1,1 +1,0 @@
-"""Bahumukh FastAPI backend package."""
