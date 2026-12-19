@@ -1,0 +1,234 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-newsreader), Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --surface-muted: #f3efe9;
+  --border: #e6dfd5;
+  --border-strong: #d5cbbd;
+  --ink: #1c1917;
+  --ink-secondary: #44403c;
+  --ink-muted: #78716c;
+  --accent: #b45309;
+  --accent-hover: #92400e;
+  --accent-soft: #fef3c7;
+  --accent-ink: #78350f;
+}
+
+.dark {
+  --bg: #13110f;
+  --surface: #1c1916;
+  --surface-muted: #26221e;
+  --border: #312c27;
+  --border-strong: #463f38;
+  --ink: #f5f2eb;
+  --ink-secondary: #d6cfc5;
+  --ink-muted: #a39a8e;
+  --accent: #d97706;
+  --accent-hover: #f59e0b;
+  --accent-soft: #3a2410;
+  --accent-ink: #fcd34d;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+}
+
+/* Editorial Markdown Prose Styles */
+.prose-editorial {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.82;
+  color: var(--ink-secondary);
+  max-width: 68ch;
+}
+
+.prose-editorial > * + * {
+  margin-top: 1.35rem;
+}
+
+.prose-editorial h1,
+.prose-editorial h2,
+.prose-editorial h3,
+.prose-editorial h4 {
+  font-family: var(--font-serif);
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin-top: 2.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose-editorial h1 {
+  font-size: 2.15rem;
+}
+
+.prose-editorial h2 {
+  font-size: 1.65rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose-editorial h3 {
+  font-size: 1.32rem;
+}
+
+.prose-editorial p {
+  margin-top: 1.25rem;
+}
+
+.prose-editorial strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.prose-editorial a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color 0.15s ease;
+}
+
+.prose-editorial a:hover {
+  color: var(--accent-hover);
+}
+
+.prose-editorial blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 0.35rem 0 0.35rem 1.35rem;
+  margin: 1.85rem 0;
+  font-style: italic;
+  font-size: 1.25rem;
+  line-height: 1.65;
+  color: var(--ink);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent-soft) 35%, transparent), transparent);
+}
+
+.prose-editorial ul,
+.prose-editorial ol {
+  padding-left: 1.45rem;
+  margin-top: 1.15rem;
+}
+
+.prose-editorial ul {
+  list-style-type: disc;
+}
+
+.prose-editorial ol {
+  list-style-type: decimal;
+}
+
+.prose-editorial li {
+  margin-top: 0.55rem;
+  padding-left: 0.25rem;
+}
+
+.prose-editorial li::marker {
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+.prose-editorial code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+  padding: 0.14rem 0.42rem;
+  border-radius: 0.35rem;
+  color: var(--ink);
+}
+
+.prose-editorial pre {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.65;
+  background-color: #1c1917;
+  color: #f5f2eb;
+  padding: 1.25rem 1.4rem;
+  border-radius: 0.75rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  margin: 1.75rem 0;
+}
+
+.prose-editorial pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+.prose-editorial img {
+  border-radius: 0.75rem;
+  margin: 2rem 0;
+  width: 100%;
+  border: 1px solid var(--border);
+}
+
+.prose-editorial hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2.5rem auto;
+  width: 35%;
+}
+
+.prose-editorial table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  margin: 1.75rem 0;
+}
+
+.prose-editorial th,
+.prose-editorial td {
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+}
+
+.prose-editorial th {
+  background-color: var(--surface-muted);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
