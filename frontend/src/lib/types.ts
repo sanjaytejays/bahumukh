@@ -158,6 +158,57 @@ export interface HealthStatus {
   supabase_url: string | null;
 }
 
+export interface ThoughtItem {
+  id: string;
+  content: string;
+  language: LanguageCode;
+  image_url: string | null;
+  parent_id: string | null;
+  repost_of_id: string | null;
+  is_anonymous: boolean;
+  pseudonym: string | null;
+  likes_count: number;
+  replies_count: number;
+  reposts_count: number;
+  created_at: string;
+  author: AuthorSummary;
+  liked_by_me: boolean;
+  reposted_thought?: ThoughtItem | null;
+}
+
+export interface MomentItem {
+  id: string;
+  media_type: "text" | "image";
+  media_url: string | null;
+  caption: string;
+  bg_color: string;
+  views_count: number;
+  created_at: string;
+  expires_at: string;
+  author: AuthorSummary;
+  viewed_by_me: boolean;
+}
+
+export interface MomentGroup {
+  author: AuthorSummary;
+  moments: MomentItem[];
+  has_unseen: boolean;
+}
+
+export interface NotificationItem {
+  id: string;
+  type: "follow" | "like_article" | "comment_article" | "like_thought" | "reply_thought" | "repost_thought";
+  entity_id: string | null;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface FollowCounts {
+  followers: number;
+  following: number;
+}
+
 export interface PostInput {
   title: string;
   excerpt?: string;

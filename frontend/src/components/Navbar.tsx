@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Bell,
   BookOpen,
   LayoutDashboard,
   LogOut,
@@ -14,11 +15,13 @@ import {
   Settings,
   Sun,
   User as UserIcon,
+  Users,
   X,
 } from "lucide-react";
 import { useAuth } from "./AuthProvider";
 import { useTheme } from "./ThemeProvider";
 import { SearchModal } from "./SearchModal";
+import { social } from "@/lib/social";
 import { getInitials } from "@/lib/utils";
 
 export function Navbar() {
@@ -29,7 +32,16 @@ export function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!user) {
+      setUnreadCount(0);
+      return;
+    }
+    social.getUnreadCount().then(setUnreadCount).catch(() => {});
+  }, [user, pathname]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -94,14 +106,21 @@ export function Navbar() {
                 className="text-sm font-medium transition-colors"
                 style={{ color: pathname === "/" ? "var(--ink)" : "var(--ink-muted)" }}
               >
-                Stories
+                Feed
               </Link>
               <Link
-                href="/about"
+                href="/?tab=articles"
                 className="text-sm font-medium transition-colors"
-                style={{ color: pathname === "/about" ? "var(--ink)" : "var(--ink-muted)" }}
+                style={{ color: "var(--ink-muted)" }}
               >
-                About
+                Articles
+              </Link>
+              <Link
+                href="/explore"
+                className="text-sm font-medium transition-colors"
+                style={{ color: pathname === "/explore" ? "var(--ink)" : "var(--ink-muted)" }}
+              >
+                Discover
               </Link>
               {user && (
                 <Link
@@ -152,13 +171,33 @@ export function Navbar() {
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
+            {user && (
+              <Link
+                href="/notifications"
+                aria-label="Notifications"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full border transition-colors hover:border-[var(--border-strong)]"
+                style={{
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border)",
+                  color: "var(--ink-secondary)",
+                }}
+              >
+                <Bell className="h-4 w-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold text-white">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                )}
+              </Link>
+            )}
+
             <Link
               href="/write"
               className="hidden items-center gap-1.5 rounded-[6px] px-4 py-2 text-sm font-medium transition-colors hover:opacity-90 sm:inline-flex"
               style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
             >
               <PenLine className="h-3.5 w-3.5" />
-              Write story
+              Article
             </Link>
 
             {user ? (
@@ -285,14 +324,30 @@ export function Navbar() {
                 className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-[var(--surface-muted)]"
                 style={{ color: "var(--ink)" }}
               >
-                <BookOpen className="h-4 w-4" /> Stories
+                <BookOpen className="h-4 w-4" /> Feed &amp; Articles
               </Link>
+              <Link
+                href="/explore"
+                className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-[var(--surface-muted)]"
+                style={{ color: "var(--ink-secondary)" }}
+              >
+                <Users className="h-4 w-4" /> Discover People
+              </Link>
+              {user && (
+                <Link
+                  href="/notifications"
+                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-[var(--surface-muted)]"
+                  style={{ color: "var(--ink-secondary)" }}
+                >
+                  <Bell className="h-4 w-4" /> Notifications {unreadCount > 0 ? `(${unreadCount})` : ""}
+                </Link>
+              )}
               <Link
                 href="/write"
                 className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-[var(--surface-muted)]"
                 style={{ color: "var(--accent)" }}
               >
-                <PenLine className="h-4 w-4" /> Write a Story
+                <PenLine className="h-4 w-4" /> Write Article
               </Link>
               <Link
                 href="/about"

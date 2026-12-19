@@ -41,11 +41,11 @@ export default function WritePage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: "var(--accent)" }}>
-          Author Studio · Powered by Tiptap
+        <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: "var(--teal)" }}>
+          Article Studio · Powered by Tiptap
         </p>
-        <h1 className="font-editorial mt-1.5 text-4xl font-medium" style={{ color: "var(--ink)" }}>
-          Write a new story
+        <h1 className="font-editorial mt-1.5 text-4xl font-bold" style={{ color: "var(--ink)" }}>
+          Write a new Article
         </h1>
       </div>
 
