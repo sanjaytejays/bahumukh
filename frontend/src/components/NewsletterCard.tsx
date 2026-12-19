@@ -30,20 +30,20 @@ export function NewsletterCard() {
 
   return (
     <div
-      className="rounded-2xl border p-6"
-      style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
+      className="folio-frame rounded-[10px] p-6"
+      style={{ backgroundColor: "var(--surface)" }}
     >
       <div
-        className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-xl"
+        className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-[6px]"
         style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent-ink)" }}
       >
         <Mail className="h-4 w-4" />
       </div>
-      <h3 className="font-editorial text-xl font-medium" style={{ color: "var(--ink)" }}>
+      <h3 className="font-editorial text-xl font-bold" style={{ color: "var(--ink)" }}>
         The Sunday Dispatch
       </h3>
       <p className="mt-1.5 text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-        Our finest essays on design, engineering, and culture — delivered once a week with zero noise.
+        Regional essays, candid post-mortems, and weekend fiction — delivered once a week.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-2.5">
@@ -53,18 +53,14 @@ export function NewsletterCard() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@domain.com"
-          className="w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-[var(--accent)]"
-          style={{
-            backgroundColor: "var(--bg)",
-            borderColor: "var(--border)",
-            color: "var(--ink)",
-          }}
+          className="w-full rounded-[6px] border px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-[var(--accent)]"
+          style={{ backgroundColor: "var(--bg)", borderColor: "var(--border)", color: "var(--ink)" }}
         />
         <button
           type="submit"
           disabled={submitting}
-          className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-95 disabled:opacity-60"
-          style={{ backgroundColor: "var(--accent)" }}
+          className="flex w-full items-center justify-center gap-2 rounded-[6px] px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-95 disabled:opacity-60"
+          style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
         >
           {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Subscribe free"}
         </button>
@@ -72,9 +68,8 @@ export function NewsletterCard() {
 
       {status && (
         <p
-          className={`mt-3 flex items-start gap-1.5 text-xs ${
-            status.kind === "ok" ? "text-emerald-700 dark:text-emerald-400" : "text-red-600"
-          }`}
+          className="mt-3 flex items-start gap-1.5 text-xs"
+          style={{ color: status.kind === "ok" ? "var(--teal)" : "var(--danger)" }}
         >
           {status.kind === "ok" && <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" />}
           <span>{status.message}</span>

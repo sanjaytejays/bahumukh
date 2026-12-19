@@ -1,39 +1,81 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-serif: var(--font-newsreader), Georgia, Cambria, "Times New Roman", serif;
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-playfair), Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: var(--font-poppins), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-source-code-pro), ui-monospace, SFMono-Regular, monospace;
 }
 
+/* ============================================================================
+   Bahumukh Design System — "Tactile Folio" (generated with Google Stitch)
+   Primary: Deep Aubergine Plum (#491531)
+   Secondary: Warm Teal (#1A6969)
+   Tertiary: Warm Amber Ochre (#7A4B1E)
+   Surfaces: Archival Sandstone Paper (#FCF9F7 / #F6F3F1)
+   ============================================================================ */
+
 :root {
-  --bg: #faf8f5;
+  --bg: #fcf9f7;
   --surface: #ffffff;
-  --surface-muted: #f3efe9;
-  --border: #e6dfd5;
-  --border-strong: #d5cbbd;
-  --ink: #1c1917;
-  --ink-secondary: #44403c;
-  --ink-muted: #78716c;
-  --accent: #b45309;
-  --accent-hover: #92400e;
-  --accent-soft: #fef3c7;
-  --accent-ink: #78350f;
+  --surface-muted: #f6f3f1;
+  --surface-container: #f0edeb;
+  --surface-variant: #f2dde3;
+  --border: #d5c2c7;
+  --border-strong: #837378;
+  --ink: #1b1c1b;
+  --ink-secondary: #514348;
+  --ink-muted: #6d5d63;
+
+  --accent: #491531;
+  --accent-hover: #642b47;
+  --accent-on: #ffffff;
+  --accent-soft: #f2dde3;
+  --accent-ink: #491531;
+
+  --teal: #1a6969;
+  --teal-on: #ffffff;
+  --teal-soft: #e0f2f2;
+  --teal-ink: #0e4747;
+
+  --tertiary: #7a4b1e;
+  --tertiary-soft: #f7eae0;
+  --tertiary-ink: #4f2e0e;
+
+  --danger: #ba1a1a;
+  --danger-soft: #ffdad6;
+  --danger-ink: #93000a;
 }
 
 .dark {
-  --bg: #13110f;
-  --surface: #1c1916;
-  --surface-muted: #26221e;
-  --border: #312c27;
-  --border-strong: #463f38;
-  --ink: #f5f2eb;
-  --ink-secondary: #d6cfc5;
-  --ink-muted: #a39a8e;
-  --accent: #d97706;
-  --accent-hover: #f59e0b;
-  --accent-soft: #3a2410;
-  --accent-ink: #fcd34d;
+  --bg: #131313;
+  --surface: #1b1c1b;
+  --surface-muted: #20201f;
+  --surface-container: #2a2a29;
+  --surface-variant: #514348;
+  --border: #514348;
+  --border-strong: #9e8c92;
+  --ink: #e5e2e0;
+  --ink-secondary: #d5c2c7;
+  --ink-muted: #b0a0a6;
+
+  --accent: #ffb0d1;
+  --accent-hover: #ffc8df;
+  --accent-on: #531d38;
+  --accent-soft: #642b47;
+  --accent-ink: #ffecf1;
+
+  --teal: #8cd3d2;
+  --teal-on: #003737;
+  --teal-soft: #005a5a;
+  --teal-ink: #b6fefd;
+
+  --tertiary: #e8c39e;
+  --tertiary-soft: #5a3615;
+  --tertiary-ink: #f7eae0;
+
+  --danger: #ffb4ab;
+  --danger-soft: #93000a;
+  --danger-ink: #ffdad6;
 }
 
 html {
@@ -52,13 +94,27 @@ body {
 
 .font-editorial {
   font-family: var(--font-serif);
-  font-optical-sizing: auto;
 }
 
-/* Editorial Markdown Prose Styles */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile Folio Double-Border Editorial Frame */
+.folio-frame {
+  border: 1px solid var(--border);
+  box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px color-mix(in srgb, var(--border) 65%, transparent);
+}
+
+.folio-frame-teal {
+  border: 1px solid color-mix(in srgb, var(--teal) 35%, transparent);
+  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px color-mix(in srgb, var(--teal) 20%, transparent);
+}
+
+/* Editorial Long-Form Prose Styles */
 .prose-editorial {
-  font-family: var(--font-serif);
-  font-size: 1.15rem;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
   line-height: 1.82;
   color: var(--ink-secondary);
   max-width: 68ch;
@@ -74,29 +130,25 @@ body {
 .prose-editorial h4 {
   font-family: var(--font-serif);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.25;
+  line-height: 1.24;
   margin-top: 2.35rem;
   margin-bottom: 0.75rem;
 }
 
 .prose-editorial h1 {
-  font-size: 2.15rem;
+  font-size: 2.25rem;
 }
 
 .prose-editorial h2 {
   font-size: 1.65rem;
-  padding-bottom: 0.35rem;
+  padding-bottom: 0.4rem;
   border-bottom: 1px solid var(--border);
 }
 
 .prose-editorial h3 {
-  font-size: 1.32rem;
-}
-
-.prose-editorial p {
-  margin-top: 1.25rem;
+  font-size: 1.28rem;
 }
 
 .prose-editorial strong {
@@ -109,7 +161,7 @@ body {
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
-  transition: color 0.15s ease;
+  transition: color 120ms ease-out;
 }
 
 .prose-editorial a:hover {
@@ -117,14 +169,15 @@ body {
 }
 
 .prose-editorial blockquote {
+  font-family: var(--font-serif);
   border-left: 3px solid var(--accent);
-  padding: 0.35rem 0 0.35rem 1.35rem;
+  padding: 0.5rem 0 0.5rem 1.35rem;
   margin: 1.85rem 0;
   font-style: italic;
-  font-size: 1.25rem;
-  line-height: 1.65;
+  font-size: 1.22rem;
+  line-height: 1.6;
   color: var(--ink);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent-soft) 35%, transparent), transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent-soft) 45%, transparent), transparent);
 }
 
 .prose-editorial ul,
@@ -148,7 +201,6 @@ body {
 
 .prose-editorial li::marker {
   color: var(--accent);
-  font-family: var(--font-sans);
   font-weight: 600;
 }
 
@@ -158,18 +210,18 @@ body {
   background-color: var(--surface-muted);
   border: 1px solid var(--border);
   padding: 0.14rem 0.42rem;
-  border-radius: 0.35rem;
+  border-radius: 4px;
   color: var(--ink);
 }
 
 .prose-editorial pre {
   font-family: var(--font-mono);
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   line-height: 1.65;
-  background-color: #1c1917;
-  color: #f5f2eb;
+  background-color: #1b1c1b;
+  color: #f3f0ee;
   padding: 1.25rem 1.4rem;
-  border-radius: 0.75rem;
+  border-radius: 10px;
   overflow-x: auto;
   border: 1px solid var(--border);
   margin: 1.75rem 0;
@@ -184,7 +236,7 @@ body {
 }
 
 .prose-editorial img {
-  border-radius: 0.75rem;
+  border-radius: 10px;
   margin: 2rem 0;
   width: 100%;
   border: 1px solid var(--border);
@@ -194,14 +246,21 @@ body {
   border: 0;
   border-top: 1px solid var(--border);
   margin: 2.5rem auto;
-  width: 35%;
+  width: 32%;
+}
+
+.prose-editorial mark,
+.tiptap mark {
+  background-color: var(--tertiary-soft);
+  color: var(--tertiary-ink);
+  padding: 0.05rem 0.25rem;
+  border-radius: 4px;
 }
 
 .prose-editorial table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--font-sans);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   margin: 1.75rem 0;
 }
 
@@ -218,25 +277,10 @@ body {
   color: var(--ink);
 }
 
-/* Subtle custom scrollbars */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 9999px;
-}
-
 /* Tiptap Rich-Text Editor Styles */
 .tiptap {
   outline: none;
-  min-height: 420px;
+  min-height: 440px;
 }
 
 .tiptap p.is-editor-empty:first-child::before {
@@ -248,16 +292,17 @@ body {
   opacity: 0.6;
 }
 
-.tiptap mark {
-  background-color: #fde68a;
-  color: #1c1917;
-  padding: 0.05rem 0.25rem;
-  border-radius: 0.25rem;
+/* Subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }
 
-.prose-editorial mark {
-  background-color: #fde68a;
-  color: #1c1917;
-  padding: 0.05rem 0.25rem;
-  border-radius: 0.25rem;
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
+import { Playfair_Display, Poppins, Source_Code_Pro } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -7,32 +7,32 @@ import { DemoBanner } from "@/components/DemoBanner";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
-const newsreader = Newsreader({
+const playfair = Playfair_Display({
   subsets: ["latin"],
-  variable: "--font-newsreader",
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-playfair",
+  weight: ["600", "700"],
   style: ["normal", "italic"],
 });
 
-const inter = Inter({
+const poppins = Poppins({
   subsets: ["latin"],
-  variable: "--font-inter",
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-poppins",
+  weight: ["400", "500", "600"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const sourceCodePro = Source_Code_Pro({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-source-code-pro",
   weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Bahumukh — A Journal of Many Perspectives",
+    default: "Bahumukh — Stories with many faces, written to linger",
     template: "%s · Bahumukh",
   },
   description:
-    "An editorial blogging platform for thoughtful essays, engineering deep dives, design craft, and curious stories. Built with Next.js, FastAPI, and Supabase.",
+    "A multi-user editorial blogging, newsletter, and audio-companion platform for Indian regional languages and candid long-form writing.",
 };
 
 export default function RootLayout({
@@ -44,7 +44,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${newsreader.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${playfair.variable} ${poppins.variable} ${sourceCodePro.variable}`}
     >
       <body className="flex min-h-screen flex-col antialiased">
         <ThemeProvider>

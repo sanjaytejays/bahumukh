@@ -28,15 +28,15 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
   if (variant === "featured") {
     return (
       <article
-        className="group grid overflow-hidden rounded-2xl border transition-all hover:border-[var(--border-strong)] lg:grid-cols-12"
-        style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
+        className="folio-frame group grid overflow-hidden rounded-[10px] transition-all lg:grid-cols-12"
+        style={{ backgroundColor: "var(--surface)" }}
       >
         <Link href={postHref} className="relative block aspect-[16/10] overflow-hidden lg:col-span-7 lg:aspect-auto lg:min-h-[380px]">
           {post.cover_image_url ? (
             <img
               src={post.cover_image_url}
               alt={post.title}
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
           ) : (
             <div
@@ -52,7 +52,7 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
               <span
-                className="rounded-full px-2.5 py-0.5 font-semibold uppercase tracking-wider"
+                className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider"
                 style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent-ink)" }}
               >
                 Featured
@@ -72,7 +72,7 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
                 </span>
               )}
               {post.audio_url && (
-                <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px]" style={{ borderColor: "var(--border)", color: "var(--accent)" }}>
+                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ backgroundColor: "var(--teal-soft)", color: "var(--teal-ink)" }}>
                   <Headphones className="h-3 w-3" /> Audio
                 </span>
               )}
@@ -80,7 +80,7 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
 
             <Link href={postHref} className="mt-4 block">
               <h2
-                className="font-editorial text-3xl font-medium leading-[1.15] tracking-tight transition-colors group-hover:text-[var(--accent)] sm:text-4xl"
+                className="font-editorial text-3xl font-bold leading-[1.15] tracking-tight transition-colors group-hover:text-[var(--accent)] sm:text-4xl"
                 style={{ color: "var(--ink)" }}
               >
                 {post.title}
@@ -103,21 +103,21 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
               ) : (
                 <div
                   className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold"
-                  style={{ backgroundColor: "var(--surface-muted)", color: "var(--ink)" }}
+                  style={{ backgroundColor: isAnon ? "var(--teal-soft)" : "var(--surface-muted)", color: isAnon ? "var(--teal-ink)" : "var(--ink)" }}
                 >
-                  {isAnon ? <ShieldCheck className="h-4 w-4" style={{ color: "var(--accent)" }} /> : getInitials(post.author.display_name)}
+                  {isAnon ? <ShieldCheck className="h-4 w-4" /> : getInitials(post.author.display_name)}
                 </div>
               )}
               <div>
                 <p className="flex items-center gap-1.5 text-sm font-medium leading-tight" style={{ color: "var(--ink)" }}>
                   {post.author.display_name}
                   {post.verified_role_badge && (
-                    <span className="rounded px-1.5 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent-ink)" }}>
+                    <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: "var(--teal-soft)", color: "var(--teal-ink)" }}>
                       {post.verified_role_badge}
                     </span>
                   )}
                 </p>
-                <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
+                <p className="tabular-nums text-xs" style={{ color: "var(--ink-muted)" }}>
                   {formatDate(post.published_at)} · {post.reading_time_minutes} min read
                 </p>
               </div>
@@ -125,7 +125,7 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
 
             <Link
               href={postHref}
-              className="flex h-9 w-9 items-center justify-center rounded-full border transition-colors group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]"
+              className="flex h-9 w-9 items-center justify-center rounded-[6px] border transition-colors group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]"
               style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}
               aria-label={`Read ${post.title}`}
             >
@@ -170,7 +170,7 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
 
   return (
     <article
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
+      className="group flex h-full flex-col overflow-hidden rounded-[10px] border transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
       style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
     >
       <Link href={postHref} className="relative block aspect-[16/10] overflow-hidden">

@@ -73,17 +73,17 @@ export function Navbar() {
           borderColor: "var(--border)",
         }}
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-8">
           {/* Brand */}
           <div className="flex items-center gap-8">
             <Link href="/" className="group flex items-center gap-2.5">
               <span
-                className="flex h-8 w-8 items-center justify-center rounded-lg font-editorial text-lg font-semibold text-white transition-transform group-hover:-rotate-3"
-                style={{ backgroundColor: "var(--accent)" }}
+                className="flex h-8 w-8 items-center justify-center rounded-[6px] font-editorial text-lg font-bold transition-transform group-hover:-rotate-3"
+                style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
               >
                 B
               </span>
-              <span className="font-editorial text-2xl font-semibold tracking-tight" style={{ color: "var(--ink)" }}>
+              <span className="font-editorial text-2xl font-bold tracking-tight" style={{ color: "var(--ink)" }}>
                 Bahumukh
               </span>
             </Link>
@@ -154,11 +154,11 @@ export function Navbar() {
 
             <Link
               href="/write"
-              className="hidden items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium text-white transition-colors sm:inline-flex"
-              style={{ backgroundColor: "var(--accent)" }}
+              className="hidden items-center gap-1.5 rounded-[6px] px-4 py-2 text-sm font-medium transition-colors hover:opacity-90 sm:inline-flex"
+              style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
             >
               <PenLine className="h-3.5 w-3.5" />
-              Write
+              Write story
             </Link>
 
             {user ? (

@@ -64,8 +64,8 @@ export default function LoginPage() {
     <div className="mx-auto flex min-h-[75vh] max-w-md flex-col justify-center px-4 py-16">
       <div className="text-center">
         <span
-          className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-xl font-editorial text-2xl font-semibold text-white"
-          style={{ backgroundColor: "var(--accent)" }}
+          className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-[10px] font-editorial text-2xl font-bold"
+          style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
         >
           B
         </span>

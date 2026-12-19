@@ -565,7 +565,7 @@ export function RichTextEditor({ initialPost, onSave, saving }: RichTextEditorPr
             type="button"
             disabled={saving}
             onClick={() => submit("draft")}
-            className="rounded-full border px-4 py-2 text-xs font-semibold transition-colors hover:bg-[var(--surface-muted)] disabled:opacity-50"
+            className="rounded-[6px] border px-4 py-2 text-xs font-semibold transition-colors hover:bg-[var(--surface-muted)] disabled:opacity-50"
             style={{ borderColor: "var(--border-strong)", color: "var(--ink)" }}
           >
             Save draft
@@ -574,11 +574,11 @@ export function RichTextEditor({ initialPost, onSave, saving }: RichTextEditorPr
             type="button"
             disabled={saving}
             onClick={() => submit("published")}
-            className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-95 disabled:opacity-50"
-            style={{ backgroundColor: "var(--accent)" }}
+            className="inline-flex items-center gap-1.5 rounded-[6px] px-5 py-2 text-xs font-semibold transition-opacity hover:opacity-95 disabled:opacity-50"
+            style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
           >
             {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            {initialPost?.status === "published" ? "Update story" : "Publish"}
+            {initialPost?.status === "published" ? "Update story" : "Publish story"}
           </button>
         </div>
       </div>

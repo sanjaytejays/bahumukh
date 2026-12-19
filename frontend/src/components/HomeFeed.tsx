@@ -126,16 +126,16 @@ export function HomeFeed() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+    <div className="mx-auto max-w-[1360px] px-4 py-10 sm:px-8 sm:py-12">
       {/* Masthead */}
       <section className="mb-8 border-b pb-8" style={{ borderColor: "var(--border)" }}>
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--accent)" }}>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--teal)" }}>
               Multi-User · Regional Languages · Anonymous Deep Dives · Audio Notes
             </p>
             <h1
-              className="font-editorial mt-2.5 text-4xl font-medium leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl"
+              className="font-editorial mt-2.5 text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl"
               style={{ color: "var(--ink)" }}
             >
               Stories with many faces, written to linger.
@@ -149,14 +149,14 @@ export function HomeFeed() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/write"
-              className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-95"
-              style={{ backgroundColor: "var(--accent)" }}
+              className="inline-flex items-center gap-2 rounded-[6px] px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-95"
+              style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
             >
               <Sparkles className="h-4 w-4" /> Start writing
             </Link>
             <Link
               href="/about"
-              className="rounded-full border px-5 py-2.5 text-sm font-medium transition-colors hover:bg-[var(--surface-muted)]"
+              className="rounded-[6px] border px-5 py-2.5 text-sm font-medium transition-colors hover:bg-[var(--surface-muted)]"
               style={{ borderColor: "var(--border-strong)", color: "var(--ink)" }}
             >
               Our ethos
@@ -176,7 +176,7 @@ export function HomeFeed() {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search post-mortems, UPSC, fiction, authors..."
-              className="w-full rounded-full border py-2.5 pl-10 pr-20 text-sm outline-none transition-colors focus:border-[var(--accent)]"
+              className="w-full rounded-[6px] border py-2.5 pl-10 pr-20 text-sm outline-none transition-colors focus:border-[var(--accent)]"
               style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)", color: "var(--ink)" }}
             />
             {activeQuery && (
@@ -194,8 +194,8 @@ export function HomeFeed() {
             )}
             <button
               type="submit"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full px-3 py-1 text-xs font-semibold text-white"
-              style={{ backgroundColor: "var(--accent)" }}
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-[4px] px-3 py-1 text-xs font-semibold"
+              style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
             >
               Find
             </button>
@@ -223,9 +223,9 @@ export function HomeFeed() {
                   onClick={() => updateParams({ lang: active ? null : lang.code })}
                   className="rounded-full border px-3 py-1 text-xs font-medium transition-colors"
                   style={{
-                    borderColor: active ? "var(--accent)" : "var(--border)",
-                    backgroundColor: active ? "var(--accent-soft)" : "var(--surface)",
-                    color: active ? "var(--accent-ink)" : "var(--ink-secondary)",
+                    borderColor: active ? "var(--teal)" : "var(--border)",
+                    backgroundColor: active ? "var(--teal-soft)" : "var(--surface)",
+                    color: active ? "var(--teal-ink)" : "var(--ink-secondary)",
                   }}
                 >
                   {lang.native}
@@ -295,9 +295,9 @@ export function HomeFeed() {
               onClick={() => updateParams({ anon: activeAnon ? null : "1" })}
               className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
               style={{
-                borderColor: activeAnon ? "var(--accent)" : "var(--border)",
-                backgroundColor: activeAnon ? "var(--accent-soft)" : "var(--surface)",
-                color: activeAnon ? "var(--accent-ink)" : "var(--ink-secondary)",
+                borderColor: activeAnon ? "var(--teal)" : "var(--border)",
+                backgroundColor: activeAnon ? "var(--teal-soft)" : "var(--surface)",
+                color: activeAnon ? "var(--teal-ink)" : "var(--ink-secondary)",
               }}
             >
               <ShieldCheck className="h-3.5 w-3.5" /> Anonymous Deep Dives
@@ -308,9 +308,9 @@ export function HomeFeed() {
               onClick={() => updateParams({ audio: activeAudio ? null : "1" })}
               className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
               style={{
-                borderColor: activeAudio ? "var(--accent)" : "var(--border)",
-                backgroundColor: activeAudio ? "var(--accent-soft)" : "var(--surface)",
-                color: activeAudio ? "var(--accent-ink)" : "var(--ink-secondary)",
+                borderColor: activeAudio ? "var(--teal)" : "var(--border)",
+                backgroundColor: activeAudio ? "var(--teal-soft)" : "var(--surface)",
+                color: activeAudio ? "var(--teal-ink)" : "var(--ink-secondary)",
               }}
             >
               <Headphones className="h-3.5 w-3.5" /> With Audio Note

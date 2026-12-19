@@ -35,22 +35,22 @@ export function AuthorSubscribeCard({ username, displayName }: AuthorSubscribeCa
 
   return (
     <div
-      className="rounded-2xl border p-6"
-      style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
+      className="folio-frame rounded-[10px] p-6"
+      style={{ backgroundColor: "var(--surface)" }}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-3.5">
         <div
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px]"
           style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent-ink)" }}
         >
           <Mail className="h-4 w-4" />
         </div>
         <div className="flex-1">
-          <h3 className="font-editorial text-xl font-medium" style={{ color: "var(--ink)" }}>
+          <h3 className="font-editorial text-xl font-bold" style={{ color: "var(--ink)" }}>
             Subscribe to {displayName}
           </h3>
           <p className="mt-1 text-sm" style={{ color: "var(--ink-muted)" }}>
-            Receive every new post directly as an email newsletter. Writers own their subscriber list — exportable anytime.
+            Receive every new story directly as an email newsletter — writers own their list, exportable anytime.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -60,14 +60,14 @@ export function AuthorSubscribeCard({ username, displayName }: AuthorSubscribeCa
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="reader@domain.com"
-              className="flex-1 rounded-full border px-4 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
+              className="flex-1 rounded-[6px] border px-4 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
               style={{ backgroundColor: "var(--bg)", borderColor: "var(--border)", color: "var(--ink)" }}
             />
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60"
-              style={{ backgroundColor: "var(--accent)" }}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[6px] px-5 py-2.5 text-sm font-medium disabled:opacity-60"
+              style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Subscribe"}
             </button>
@@ -75,9 +75,8 @@ export function AuthorSubscribeCard({ username, displayName }: AuthorSubscribeCa
 
           {status && (
             <p
-              className={`mt-2.5 flex items-center gap-1.5 text-xs ${
-                status.kind === "ok" ? "text-emerald-700 dark:text-emerald-400" : "text-red-600"
-              }`}
+              className="mt-2.5 flex items-center gap-1.5 text-xs"
+              style={{ color: status.kind === "ok" ? "var(--teal)" : "var(--danger)" }}
             >
               {status.kind === "ok" && <Check className="h-3.5 w-3.5" />}
               {status.message}

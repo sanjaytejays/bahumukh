@@ -177,8 +177,8 @@ export default function DashboardPage() {
         </div>
         <Link
           href="/write"
-          className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-white"
-          style={{ backgroundColor: "var(--accent)" }}
+          className="inline-flex items-center gap-2 rounded-[6px] px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-95"
+          style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
         >
           <PenLine className="h-4 w-4" /> New story
         </Link>

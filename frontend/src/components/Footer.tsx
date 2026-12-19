@@ -7,17 +7,17 @@ export function Footer() {
       className="mt-20 border-t"
       style={{ borderColor: "var(--border)", backgroundColor: "var(--surface-muted)" }}
     >
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div className="mx-auto max-w-[1360px] px-4 py-12 sm:px-8">
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
             <Link href="/" className="inline-flex items-center gap-2.5">
               <span
-                className="flex h-7 w-7 items-center justify-center rounded-md font-editorial text-base font-semibold text-white"
-                style={{ backgroundColor: "var(--accent)" }}
+                className="flex h-7 w-7 items-center justify-center rounded-[6px] font-editorial text-base font-bold"
+                style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
               >
                 B
               </span>
-              <span className="font-editorial text-xl font-semibold" style={{ color: "var(--ink)" }}>
+              <span className="font-editorial text-xl font-bold" style={{ color: "var(--ink)" }}>
                 Bahumukh
               </span>
             </Link>
