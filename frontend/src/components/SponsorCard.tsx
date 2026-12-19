@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 interface SponsorCardProps {
   name?: string | null;
@@ -14,60 +14,67 @@ export function SponsorCard({
   description,
   url,
   imageUrl,
-  ctaLabel = "Learn more",
+  ctaLabel = "Visit sponsor",
 }: SponsorCardProps) {
   if (!name && !description && !imageUrl) return null;
 
   return (
     <aside
-      className="overflow-hidden rounded-[10px] border p-5"
+      aria-label="Sponsor"
+      className="flex flex-col gap-3 rounded-[16px] border p-4"
       style={{
-        backgroundColor: "var(--tertiary-soft)",
-        borderColor: "color-mix(in srgb, var(--tertiary) 30%, transparent)",
+        backgroundColor: "var(--surface-muted)",
+        borderColor: "var(--border)",
       }}
     >
-      <div
-        className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em]"
-        style={{ color: "var(--tertiary-ink)" }}
-      >
-        <Sparkles className="h-3.5 w-3.5" style={{ color: "var(--tertiary)" }} />
-        <span>Sponsored by {name || "Partner"}</span>
+      <div className="flex items-center justify-between gap-2">
+        <span
+          className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+          style={{
+            backgroundColor: "var(--tertiary-soft)",
+            color: "var(--tertiary-ink)",
+          }}
+        >
+          Sponsored Note
+        </span>
+        <span className="font-mono text-[11px]" style={{ color: "var(--ink-muted)" }}>
+          Transparent
+        </span>
       </div>
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        {imageUrl && (
-          <img
-            src={imageUrl}
-            alt={name || "Sponsor"}
-            className="h-24 w-full shrink-0 rounded-[6px] border object-cover sm:w-36"
-            style={{ borderColor: "var(--border)" }}
-          />
-        )}
-        <div className="min-w-0 flex-1">
-          {name && (
-            <h4 className="font-editorial text-xl font-bold" style={{ color: "var(--ink)" }}>
-              {name}
-            </h4>
-          )}
-          {description && (
-            <p className="mt-1 text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-              {description}
-            </p>
-          )}
-          {url && (
-            <a
-              href={url}
-              target="_blank"
-              rel="sponsored noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1 rounded-[6px] px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
-              style={{ backgroundColor: "var(--tertiary)" }}
-            >
-              {ctaLabel || "Learn more"}
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-          )}
-        </div>
-      </div>
+      {imageUrl && (
+        <img
+          src={imageUrl}
+          alt={name || "Sponsor"}
+          className="h-32 w-full rounded-[12px] border object-cover"
+          style={{ borderColor: "var(--border)" }}
+        />
+      )}
+
+      {name && (
+        <h3 className="font-editorial text-[17px] font-semibold leading-snug" style={{ color: "var(--ink)" }}>
+          {name}
+        </h3>
+      )}
+
+      {description && (
+        <p className="text-[13px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+          {description}
+        </p>
+      )}
+
+      {url && (
+        <a
+          href={url}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          className="inline-flex items-center gap-1 text-[13px] font-semibold hover:underline"
+          style={{ color: "var(--accent)" }}
+        >
+          <span>{ctaLabel || "Visit sponsor"}</span>
+          <ArrowRight className="h-3.5 w-3.5" />
+        </a>
+      )}
     </aside>
   );
 }

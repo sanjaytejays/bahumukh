@@ -112,7 +112,7 @@ async function hydratePosts(
         name: String(c.name),
         slug: String(c.slug),
         description: String(c.description || ""),
-        accent_color: String(c.accent_color || "#491531"),
+        accent_color: String(c.accent_color || "#004442"),
         posts_count: 0,
       });
     }
@@ -264,7 +264,7 @@ export const api = {
       name: String(c.name),
       slug: String(c.slug),
       description: String(c.description || ""),
-      accent_color: String(c.accent_color || "#491531"),
+      accent_color: String(c.accent_color || "#004442"),
       posts_count: 0,
     }));
   },

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Calendar, Clock, Edit3, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Edit3, ShieldCheck } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import type { PostDetail } from "@/lib/types";
 import { getLanguageLabel } from "@/lib/languages";
@@ -14,6 +14,7 @@ import { SponsorCard } from "@/components/SponsorCard";
 import { AuthorSubscribeCard } from "@/components/AuthorSubscribeCard";
 import { EngagementBar } from "@/components/EngagementBar";
 import { CommentSection } from "@/components/CommentSection";
+import { FollowButton } from "@/components/FollowButton";
 import { PostCard } from "@/components/PostCard";
 import { NewsletterCard } from "@/components/NewsletterCard";
 import { formatDate, getInitials } from "@/lib/utils";
@@ -64,19 +65,19 @@ export function PostReaderClient({ slug }: { slug: string }) {
 
   if (loading) {
     return (
-      <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-        <div className="h-8 w-32 animate-pulse rounded-full" style={{ backgroundColor: "var(--surface-muted)" }} />
-        <div className="mt-6 h-14 w-full animate-pulse rounded-xl" style={{ backgroundColor: "var(--surface-muted)" }} />
-        <div className="mt-4 h-72 w-full animate-pulse rounded-2xl" style={{ backgroundColor: "var(--surface-muted)" }} />
-      </article>
+      <div className="flex flex-col gap-6 px-4 py-8 lg:px-0">
+        <div className="h-8 w-32 animate-pulse rounded-full" style={{ backgroundColor: "var(--surface-container)" }} />
+        <div className="h-64 w-full animate-pulse rounded-[24px]" style={{ backgroundColor: "var(--surface-container)" }} />
+        <div className="h-20 w-full animate-pulse rounded-[16px]" style={{ backgroundColor: "var(--surface-container)" }} />
+      </div>
     );
   }
 
   if (!post || errorMsg) {
     return (
       <div className="mx-auto max-w-xl px-4 py-24 text-center">
-        <h1 className="font-editorial text-4xl font-medium" style={{ color: "var(--ink)" }}>
-          Story unavailable
+        <h1 className="font-editorial text-4xl font-bold" style={{ color: "var(--ink)" }}>
+          Article unavailable
         </h1>
         <p className="mt-3 text-sm" style={{ color: "var(--ink-muted)" }}>
           {errorMsg || "This article may have been removed or is still an unpublished draft."}
@@ -84,10 +85,10 @@ export function PostReaderClient({ slug }: { slug: string }) {
         <button
           type="button"
           onClick={() => router.push("/")}
-          className="mt-6 rounded-full px-5 py-2.5 text-sm font-medium text-white"
-          style={{ backgroundColor: "var(--accent)" }}
+          className="spring-press mt-6 rounded-full px-5 py-2.5 text-sm font-semibold"
+          style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
         >
-          Return to Bahumukh
+          Back to Feed
         </button>
       </div>
     );
@@ -95,7 +96,15 @@ export function PostReaderClient({ slug }: { slug: string }) {
 
   const isAnon = post.is_anonymous || post.author.is_anonymous;
   const isOwner = !isAnon && user?.id === post.author.id;
-  const extraGallery = (post.photo_urls || []).filter((u) => u && u !== post.cover_image_url);
+
+  // Deduplicate cover + photo_urls for Stitch 4-Photo Bento Grid
+  const allPhotos: string[] = [];
+  if (post.cover_image_url) allPhotos.push(post.cover_image_url);
+  for (const u of post.photo_urls || []) {
+    if (u && !allPhotos.includes(u) && allPhotos.length < 4) allPhotos.push(u);
+  }
+
+  const hasSponsor = Boolean(post.sponsor_name || post.sponsor_description || post.sponsor_image_url);
 
   const AuthorWrapper = ({ children, className }: { children: React.ReactNode; className?: string }) =>
     isAnon ? (
@@ -107,123 +116,197 @@ export function PostReaderClient({ slug }: { slug: string }) {
     );
 
   return (
-    <div className="pb-12">
-      <article className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-14">
-        <div className="flex items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium transition-colors hover:text-[var(--ink)]"
-            style={{ color: "var(--ink-muted)" }}
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> All stories
-          </Link>
+    <div className="flex w-full max-w-[960px] flex-col gap-6 px-4 py-6 lg:px-0">
+      {/* Contextual Breadcrumb */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-[14px] font-semibold transition-colors hover:text-[var(--accent)]"
+          style={{ color: "var(--ink-secondary)" }}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Back to Feed</span>
+        </Link>
 
+        <div className="flex flex-wrap items-center gap-2">
+          {post.category && (
+            <Link
+              href={`/?category=${post.category.slug}`}
+              className="rounded-full px-3.5 py-1 text-[12px] font-semibold"
+              style={{
+                backgroundColor: "var(--accent-soft)",
+                color: "var(--accent-ink)",
+              }}
+            >
+              {post.category.name}
+            </Link>
+          )}
+          <span
+            className="rounded-full px-3.5 py-1 text-[12px] font-medium"
+            style={{
+              backgroundColor: "var(--surface-container)",
+              color: "var(--ink-secondary)",
+            }}
+          >
+            {getLanguageLabel(post.language)}
+          </span>
+          {post.status === "draft" && (
+            <span className="rounded-full bg-amber-500/15 px-3 py-1 text-[12px] font-semibold text-amber-700 dark:text-amber-300">
+              Draft Preview
+            </span>
+          )}
+          {post.moderation_status === "flagged" && (
+            <span className="rounded-full bg-red-500/15 px-3 py-1 text-[12px] font-semibold text-red-700 dark:text-red-300">
+              Under review
+            </span>
+          )}
           {isOwner && (
             <Link
               href={`/edit/${post.id}`}
-              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--surface-muted)]"
+              className="spring-press inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-semibold hover:bg-[var(--surface-muted)]"
               style={{ borderColor: "var(--border-strong)", color: "var(--ink)" }}
             >
-              <Edit3 className="h-3.5 w-3.5" /> Edit story
+              <Edit3 className="h-3.5 w-3.5" /> Edit
             </Link>
           )}
         </div>
+      </div>
 
-        {/* Header */}
-        <header className="mt-7">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider">
-            {post.category && (
-              <Link
-                href={`/?category=${post.category.slug}`}
-                className="hover:underline"
-                style={{ color: post.category.accent_color }}
-              >
-                {post.category.name}
-              </Link>
-            )}
-            {post.language !== "en" && (
-              <span
-                className="rounded-full border px-2 py-0.5 text-[11px] font-medium normal-case"
-                style={{ borderColor: "var(--border)", color: "var(--ink-secondary)" }}
-              >
-                {getLanguageLabel(post.language)}
-              </span>
-            )}
-            {post.status === "draft" && (
-              <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-amber-700 dark:text-amber-300">
-                Draft Preview
-              </span>
-            )}
-            {post.moderation_status === "flagged" && (
-              <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-red-700 dark:text-red-300">
-                Under review
-              </span>
-            )}
-          </div>
-
-          <h1
-            className="font-editorial mt-3 text-4xl font-medium leading-[1.12] tracking-tight sm:text-5xl"
-            style={{ color: "var(--ink)" }}
-          >
+      {/* ================================================================
+          SCULPTURAL ABYSSAL TEAL EDITORIAL MASTHEAD (Stitch Reader Hero)
+          ================================================================ */}
+      <header
+        className="animate-card-enter flex flex-col gap-6 rounded-[24px] p-6 sm:p-8 lg:p-10"
+        style={{
+          backgroundColor: "var(--accent-container)",
+          color: "#8FD3D0",
+          boxShadow: "var(--ambient-shadow)",
+        }}
+      >
+        <div className="flex flex-col gap-3">
+          <span className="font-mono text-[12px] font-medium uppercase tracking-wider opacity-90">
+            Essay · {post.reading_time_minutes} min read · {formatDate(post.published_at || post.created_at)}
+          </span>
+          <h1 className="font-editorial text-[30px] font-bold leading-[1.18] tracking-[-0.02em] text-white sm:text-[42px]">
             {post.title}
           </h1>
-
           {post.excerpt && (
-            <p className="font-editorial mt-4 text-xl leading-relaxed opacity-85" style={{ color: "var(--ink-secondary)" }}>
+            <p className="max-w-prose text-[16px] leading-[1.6] text-white/90 sm:text-[17px]">
               {post.excerpt}
             </p>
           )}
+        </div>
 
-          {/* Author & meta */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-            <AuthorWrapper className="flex items-center gap-3">
-              {post.author.avatar_url && !isAnon ? (
-                <img
-                  src={post.author.avatar_url}
-                  alt={post.author.display_name}
-                  className="h-11 w-11 rounded-full object-cover"
-                />
-              ) : (
-                <div
-                  className="flex h-11 w-11 items-center justify-center rounded-full text-sm font-semibold"
-                  style={{ backgroundColor: "var(--surface-muted)", color: "var(--ink)" }}
-                >
-                  {isAnon ? (
-                    <ShieldCheck className="h-5 w-5" style={{ color: "var(--accent)" }} />
-                  ) : (
-                    getInitials(post.author.display_name)
-                  )}
-                </div>
-              )}
-              <div>
-                <p className="flex flex-wrap items-center gap-2 text-sm font-semibold" style={{ color: "var(--ink)" }}>
-                  <span>{post.author.display_name}</span>
-                  {isAnon && (
-                    <span
-                      className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
-                      style={{ backgroundColor: "var(--teal-soft)", color: "var(--teal-ink)" }}
-                    >
-                      <ShieldCheck className="h-3 w-3" />
-                      Pseudonymous
-                    </span>
-                  )}
-                </p>
-                <p className="flex items-center gap-2 text-xs" style={{ color: "var(--ink-muted)" }}>
-                  <span className="inline-flex items-center gap-1">
-                    <Calendar className="h-3 w-3" /> {formatDate(post.published_at || post.created_at)}
-                  </span>
-                  <span>·</span>
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="h-3 w-3" /> {post.reading_time_minutes} min read
-                  </span>
-                </p>
+        <div
+          className="flex flex-wrap items-center justify-between gap-4 border-t pt-5"
+          style={{ borderColor: "rgba(143, 211, 208, 0.25)" }}
+        >
+          <AuthorWrapper className="flex items-center gap-3">
+            {post.author.avatar_url && !isAnon ? (
+              <img
+                src={post.author.avatar_url}
+                alt={post.author.display_name}
+                className="h-11 w-11 shrink-0 rounded-full border border-[#8FD3D0]/40 object-cover"
+              />
+            ) : (
+              <div
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold"
+                style={{ backgroundColor: "rgba(255,255,255,0.16)", color: "#FFFFFF" }}
+              >
+                {isAnon ? <ShieldCheck className="h-5 w-5" /> : getInitials(post.author.display_name)}
               </div>
-            </AuthorWrapper>
-          </div>
-        </header>
+            )}
+            <div>
+              <p className="flex items-center gap-2 text-[16px] font-semibold text-white">
+                <span>{post.author.display_name}</span>
+                {isAnon && (
+                  <span className="rounded-full bg-[#7B452A] px-2 py-0.5 text-[10px] font-semibold text-[#FFB695]">
+                    Pseudonymous
+                  </span>
+                )}
+              </p>
+              <p className="text-[13px] opacity-90">
+                {isAnon ? "Protected contributor" : `/u/${post.author.username}`}
+              </p>
+            </div>
+          </AuthorWrapper>
 
-        {/* Engagement bar + Report button */}
-        <div className="mt-7">
+          {!isAnon && !isOwner && (
+            <FollowButton targetProfileId={post.author.id} initialFollowing={false} />
+          )}
+        </div>
+      </header>
+
+      {/* Audio Companion Waveform Player */}
+      {post.audio_url && (
+        <AudioCompanionPlayer
+          src={post.audio_url}
+          durationSeconds={post.audio_duration_seconds}
+          label="Audio Companion · Author's Voice Note"
+        />
+      )}
+
+      {/* Max 4-Photo Editorial Bento Grid (matches Stitch 12-col layout) */}
+      {allPhotos.length === 1 && (
+        <figure className="overflow-hidden rounded-[16px] border" style={{ borderColor: "var(--border)" }}>
+          <img src={allPhotos[0]} alt={post.title} className="max-h-[460px] w-full object-cover" />
+        </figure>
+      )}
+      {allPhotos.length === 2 && (
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {allPhotos.map((u, i) => (
+            <img key={u} src={u} alt={`${post.title} ${i + 1}`} className="h-64 w-full rounded-[16px] object-cover" />
+          ))}
+        </div>
+      )}
+      {allPhotos.length === 3 && (
+        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
+          <img src={allPhotos[0]} alt={post.title} className="h-72 w-full rounded-[16px] object-cover md:col-span-7" />
+          <div className="grid grid-rows-2 gap-2.5 md:col-span-5">
+            <img src={allPhotos[1]} alt={`${post.title} 2`} className="h-[139px] w-full rounded-[12px] object-cover" />
+            <img src={allPhotos[2]} alt={`${post.title} 3`} className="h-[139px] w-full rounded-[12px] object-cover" />
+          </div>
+        </div>
+      )}
+      {allPhotos.length >= 4 && (
+        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
+          <img src={allPhotos[0]} alt={post.title} className="h-[300px] w-full rounded-[16px] object-cover md:col-span-7" />
+          <div className="grid grid-cols-2 gap-2.5 md:col-span-5">
+            <img src={allPhotos[1]} alt={`${post.title} 2`} className="col-span-2 h-[144px] w-full rounded-[12px] object-cover" />
+            <img src={allPhotos[2]} alt={`${post.title} 3`} className="h-[144px] w-full rounded-[12px] object-cover" />
+            <img src={allPhotos[3]} alt={`${post.title} 4`} className="h-[144px] w-full rounded-[12px] object-cover" />
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================
+          TWO-COLUMN PROSE + RIGHT SPONSOR / READER LIST RAIL (Stitch)
+          ================================================================ */}
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+        {/* Left Prose Column */}
+        <article className="flex min-w-0 flex-col gap-6">
+          <RichContentRenderer content={post.content} format={post.content_format} />
+
+          {/* Tags */}
+          {post.tags.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-2">
+              {post.tags.map((tag) => (
+                <Link
+                  key={tag.id}
+                  href={`/?tag=${tag.slug}&tab=articles`}
+                  className="spring-press rounded-full px-3 py-1 text-[12px] font-medium"
+                  style={{
+                    backgroundColor: "var(--surface-container)",
+                    color: "var(--ink-secondary)",
+                  }}
+                >
+                  #{tag.name}
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {/* Engagement + Report Bar */}
           <EngagementBar
             postId={post.id}
             postTitle={post.title}
@@ -233,48 +316,14 @@ export function PostReaderClient({ slug }: { slug: string }) {
             commentsCount={commentsCount}
             viewsCount={views}
           />
-        </div>
 
-        {/* Audio Companion Player */}
-        {post.audio_url && (
-          <div className="mt-7">
-            <AudioCompanionPlayer
-              src={post.audio_url}
-              durationSeconds={post.audio_duration_seconds}
-            />
-          </div>
-        )}
+          {/* Threaded Replies / Comments */}
+          <CommentSection postId={post.id} onCountChange={setCommentsCount} />
+        </article>
 
-        {/* Cover */}
-        {post.cover_image_url && (
-          <figure className="mt-8 overflow-hidden rounded-2xl border" style={{ borderColor: "var(--border)" }}>
-            <img src={post.cover_image_url} alt={post.title} className="max-h-[520px] w-full object-cover" />
-          </figure>
-        )}
-
-        {/* Body (Tiptap HTML or legacy Markdown) */}
-        <div className="mt-10">
-          <RichContentRenderer content={post.content} format={post.content_format} />
-        </div>
-
-        {/* Additional Gallery Photos (up to 4 total) */}
-        {extraGallery.length > 0 && (
-          <div className="mt-10 grid gap-4 sm:grid-cols-2">
-            {extraGallery.map((url, i) => (
-              <img
-                key={url}
-                src={url}
-                alt={`${post.title} photo ${i + 2}`}
-                className="h-60 w-full rounded-2xl border object-cover"
-                style={{ borderColor: "var(--border)" }}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Sponsor Section */}
-        {(post.sponsor_name || post.sponsor_description || post.sponsor_image_url) && (
-          <div className="mt-12">
+        {/* Right Reader Column: Sponsor + Reader Mailing List */}
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-6">
+          {hasSponsor && (
             <SponsorCard
               name={post.sponsor_name}
               description={post.sponsor_description}
@@ -282,73 +331,8 @@ export function PostReaderClient({ slug }: { slug: string }) {
               imageUrl={post.sponsor_image_url}
               ctaLabel={post.sponsor_cta_label}
             />
-          </div>
-        )}
-
-        {/* Tags */}
-        {post.tags.length > 0 && (
-          <div className="mt-10 flex flex-wrap gap-2">
-            {post.tags.map((tag) => (
-              <Link
-                key={tag.id}
-                href={`/?tag=${tag.slug}`}
-                className="rounded-full border px-3 py-1 text-xs font-medium transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                style={{ borderColor: "var(--border)", color: "var(--ink-secondary)" }}
-              >
-                #{tag.name}
-              </Link>
-            ))}
-          </div>
-        )}
-
-        {/* Author bio card */}
-        <div
-          className="mt-12 flex flex-col gap-4 rounded-2xl border p-6 sm:flex-row sm:items-center"
-          style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
-        >
-          {post.author.avatar_url && !isAnon ? (
-            <img
-              src={post.author.avatar_url}
-              alt={post.author.display_name}
-              className="h-16 w-16 shrink-0 rounded-full object-cover"
-            />
-          ) : (
-            <div
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-lg font-semibold"
-              style={{ backgroundColor: "var(--surface-muted)", color: "var(--ink)" }}
-            >
-              {isAnon ? (
-                <ShieldCheck className="h-7 w-7" style={{ color: "var(--accent)" }} />
-              ) : (
-                getInitials(post.author.display_name)
-              )}
-            </div>
           )}
-          <div className="flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-              {isAnon ? "Published pseudonymously by" : "Written by"}
-            </p>
-            {isAnon ? (
-              <p className="font-editorial mt-0.5 text-2xl font-medium" style={{ color: "var(--ink)" }}>
-                {post.author.display_name}
-              </p>
-            ) : (
-              <Link
-                href={`/u/${post.author.username}`}
-                className="font-editorial mt-0.5 block text-2xl font-medium hover:text-[var(--accent)]"
-                style={{ color: "var(--ink)" }}
-              >
-                {post.author.display_name}
-              </Link>
-            )}
-            <p className="mt-1 text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-              {post.author.bio || "Contributor at Bahumukh."}
-            </p>
-          </div>
-        </div>
 
-        {/* Author-owned newsletter subscribe OR platform newsletter */}
-        <div className="mt-8">
           {!isAnon ? (
             <AuthorSubscribeCard
               username={post.author.username}
@@ -357,20 +341,59 @@ export function PostReaderClient({ slug }: { slug: string }) {
           ) : (
             <NewsletterCard />
           )}
-        </div>
 
-        {/* Comments */}
-        <CommentSection postId={post.id} onCountChange={setCommentsCount} />
-      </article>
+          {/* Author Bio Card */}
+          <section
+            className="flex flex-col gap-3 rounded-[16px] border p-4"
+            style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
+          >
+            <span className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+              {isAnon ? "Pseudonymous Voice" : "About the Author"}
+            </span>
+            <AuthorWrapper className="flex items-center gap-3">
+              {post.author.avatar_url && !isAnon ? (
+                <img
+                  src={post.author.avatar_url}
+                  alt={post.author.display_name}
+                  className="h-11 w-11 shrink-0 rounded-full object-cover"
+                />
+              ) : (
+                <div
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold"
+                  style={{
+                    backgroundColor: isAnon ? "var(--tertiary-soft)" : "var(--accent-soft)",
+                    color: isAnon ? "var(--tertiary-ink)" : "var(--accent-ink)",
+                  }}
+                >
+                  {isAnon ? <ShieldCheck className="h-5 w-5" /> : getInitials(post.author.display_name)}
+                </div>
+              )}
+              <div className="min-w-0">
+                <p className="truncate font-editorial text-[18px] font-bold" style={{ color: "var(--ink)" }}>
+                  {post.author.display_name}
+                </p>
+                {!isAnon && (
+                  <p className="truncate font-mono text-[11px]" style={{ color: "var(--ink-muted)" }}>
+                    /u/{post.author.username}
+                  </p>
+                )}
+              </div>
+            </AuthorWrapper>
+            <p className="text-[13px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+              {post.author.bio || "Contributor on Bahumukh."}
+            </p>
+          </section>
+        </aside>
+      </div>
 
-      {/* Related stories */}
+      {/* Continue Reading */}
       {post.related_posts.length > 0 && (
-        <section className="mx-auto mt-16 max-w-6xl border-t px-4 pt-12 sm:px-6" style={{ borderColor: "var(--border)" }}>
-          <h2 className="font-editorial mb-6 text-3xl font-medium" style={{ color: "var(--ink)" }}>
+        <section className="mt-8 border-t pt-8" style={{ borderColor: "var(--border)" }}>
+          <h2 className="font-editorial mb-5 text-[24px] font-bold" style={{ color: "var(--ink)" }}>
             Continue reading
           </h2>
-          <div className="grid gap-6 md:grid-cols-3">
-            {post.related_posts.map((related) => (
+          <div className="grid gap-4 md:grid-cols-2">
+            {post.related_posts.slice(0, 2).map((related) => (
               <PostCard key={related.id} post={related} />
             ))}
           </div>

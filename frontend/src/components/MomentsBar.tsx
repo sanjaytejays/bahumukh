@@ -159,24 +159,35 @@ export function MomentsBar() {
   return (
     <>
       <section
+        aria-label="6-hour Moments"
         className="animate-card-enter rounded-[16px] border p-4 sm:p-5"
         style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
       >
         <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="font-editorial text-xl font-bold" style={{ color: "var(--ink)" }}>
-              Moments
+            <h2 className="text-[16px] font-semibold" style={{ color: "var(--ink)" }}>
+              6-Hour Moments
             </h2>
             <span
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium tabular-nums"
-              style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent-ink)" }}
+              className="font-mono text-[11px] font-medium"
+              style={{ color: "var(--accent)" }}
             >
-              <Clock className="h-2.5 w-2.5" /> 6h arc
+              Ephemeral · Auto-fades
             </span>
           </div>
-          <span className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
-            Ring arc shrinks in real time over 6 hours
-          </span>
+          {groups.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveGroupIdx(0);
+                setActiveMomentIdx(0);
+              }}
+              className="text-[12px] font-medium hover:underline"
+              style={{ color: "var(--accent)" }}
+            >
+              Open viewer
+            </button>
+          )}
         </div>
 
         <div className="flex items-start gap-4 overflow-x-auto pb-1">
@@ -184,39 +195,23 @@ export function MomentsBar() {
           <button
             type="button"
             onClick={() => (user ? setComposerOpen(true) : (window.location.href = "/login"))}
-            className="spring-press group flex shrink-0 flex-col items-center gap-1.5"
+            className="spring-press group flex shrink-0 flex-col items-center gap-1"
           >
-            <div className="relative flex h-[70px] w-[70px] items-center justify-center">
-              <svg className="h-full w-full -rotate-90" viewBox="0 0 70 70">
-                <circle
-                  cx="35"
-                  cy="35"
-                  r={RING_RADIUS}
-                  fill="none"
-                  stroke="var(--border-strong)"
-                  strokeWidth="2"
-                  strokeDasharray="5 5"
-                />
-              </svg>
-              <div
-                className="absolute inset-[8px] flex items-center justify-center overflow-hidden rounded-full font-editorial text-base font-bold transition-colors group-hover:bg-[var(--accent-soft)]"
-                style={{ backgroundColor: "var(--surface-muted)", color: "var(--accent)" }}
-              >
-                {profile?.avatar_url ? (
-                  <img src={profile.avatar_url} alt="" className="h-full w-full object-cover opacity-75" />
-                ) : (
-                  <Plus className="h-5 w-5" />
-                )}
-              </div>
-              <span
-                className="absolute bottom-0 right-0 flex h-5 w-5 items-center justify-center rounded-full border-2 text-[10px]"
-                style={{ backgroundColor: "var(--accent)", borderColor: "var(--surface)", color: "var(--accent-on)" }}
-              >
-                <Plus className="h-3 w-3" />
-              </span>
+            <div
+              className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-dashed transition-colors group-hover:bg-[var(--accent-soft)]"
+              style={{
+                borderColor: "var(--accent)",
+                backgroundColor: "var(--surface-muted)",
+                color: "var(--accent)",
+              }}
+            >
+              <Plus className="h-6 w-6" />
             </div>
-            <span className="max-w-[74px] truncate text-[11px] font-semibold" style={{ color: "var(--ink-secondary)" }}>
+            <span className="max-w-[72px] truncate text-[12px] font-medium" style={{ color: "var(--ink)" }}>
               Your Moment
+            </span>
+            <span className="font-mono text-[11px]" style={{ color: "var(--ink-muted)" }}>
+              6h window
             </span>
           </button>
 
@@ -225,6 +220,12 @@ export function MomentsBar() {
             const latest = grp.moments[grp.moments.length - 1];
             const frac = remainingFraction(latest.expires_at);
             const dashOffset = RING_CIRCUMFERENCE * (1 - frac);
+            const expiringSoon = frac < 0.34; // < ~2h left -> terracotta ochre
+            const ringColor = !grp.has_unseen
+              ? "var(--border-strong)"
+              : expiringSoon
+                ? "var(--tertiary)"
+                : "var(--accent-container)";
             return (
               <button
                 key={grp.author.id}
@@ -233,25 +234,26 @@ export function MomentsBar() {
                   setActiveGroupIdx(idx);
                   setActiveMomentIdx(0);
                 }}
-                className="spring-press flex shrink-0 flex-col items-center gap-1.5"
+                className="spring-press flex shrink-0 flex-col items-center gap-1"
               >
-                <div className="relative flex h-[70px] w-[70px] items-center justify-center">
-                  <svg className="h-full w-full -rotate-90" viewBox="0 0 70 70">
+                <div className="relative flex h-16 w-16 items-center justify-center">
+                  <svg className="h-16 w-16 -rotate-90" viewBox="0 0 70 70" aria-hidden="true">
                     <circle
                       cx="35"
                       cy="35"
                       r={RING_RADIUS}
                       fill="none"
-                      stroke="var(--surface-container)"
-                      strokeWidth="3"
+                      stroke="var(--border)"
+                      strokeOpacity="0.4"
+                      strokeWidth="2.5"
                     />
                     <circle
                       cx="35"
                       cy="35"
                       r={RING_RADIUS}
                       fill="none"
-                      stroke={grp.has_unseen ? "var(--accent)" : "var(--border-strong)"}
-                      strokeWidth="3.2"
+                      stroke={ringColor}
+                      strokeWidth="3"
                       strokeLinecap="round"
                       strokeDasharray={RING_CIRCUMFERENCE}
                       strokeDashoffset={dashOffset}
@@ -259,8 +261,11 @@ export function MomentsBar() {
                     />
                   </svg>
                   <div
-                    className="absolute inset-[8px] flex items-center justify-center overflow-hidden rounded-full font-editorial text-sm font-bold"
-                    style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent-ink)" }}
+                    className="absolute h-12 w-12 overflow-hidden rounded-full flex items-center justify-center font-editorial text-sm font-bold"
+                    style={{
+                      backgroundColor: latest.media_type === "text" ? latest.bg_color : "var(--accent-soft)",
+                      color: latest.media_type === "text" ? "#FFFFFF" : "var(--accent-ink)",
+                    }}
                   >
                     {grp.author.avatar_url ? (
                       <img src={grp.author.avatar_url} alt={grp.author.display_name} className="h-full w-full object-cover" />
@@ -268,27 +273,23 @@ export function MomentsBar() {
                       getInitials(grp.author.display_name)
                     )}
                   </div>
-                  <span
-                    className="absolute -bottom-0.5 rounded-full border px-1.5 py-[1px] font-mono text-[9px] font-semibold tabular-nums"
-                    style={{
-                      backgroundColor: "var(--surface)",
-                      borderColor: "var(--border)",
-                      color: "var(--accent)",
-                    }}
-                  >
-                    {timeLeftLabel(latest.expires_at).replace(" left", "")}
-                  </span>
                 </div>
-                <span className="max-w-[74px] truncate text-[11px] font-medium" style={{ color: "var(--ink)" }}>
+                <span className="max-w-[72px] truncate text-[12px] font-medium" style={{ color: "var(--ink)" }}>
                   {grp.author.id === user?.id ? "You" : grp.author.display_name.split(" ")[0]}
+                </span>
+                <span
+                  className="font-mono text-[11px] font-medium tabular-nums"
+                  style={{ color: expiringSoon ? "var(--tertiary)" : "var(--accent)" }}
+                >
+                  {timeLeftLabel(latest.expires_at).replace(" left", "")}
                 </span>
               </button>
             );
           })}
 
           {groups.length === 0 && (
-            <div className="flex h-[70px] items-center px-3 text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-              No live Moments right now — share a calm 6-hour note or snapshot.
+            <div className="flex h-16 items-center px-3 text-[12px] leading-relaxed" style={{ color: "var(--ink-muted)" }}>
+              No live Moments right now — share a 6-hour status or snapshot.
             </div>
           )}
         </div>
@@ -465,25 +466,50 @@ export function MomentsBar() {
               ))}
             </div>
 
-            {/* Header */}
-            <div className="absolute left-4 right-4 top-7 z-20 flex items-center justify-between text-white">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/15 font-editorial text-xs font-bold">
-                  {getInitials(activeGroup.author.display_name)}
+            {/* Header with radial countdown arc badge */}
+            <div className="absolute left-4 right-4 top-7 z-20 flex items-center justify-between gap-2 text-white">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#8ED3CF] bg-white/15 font-editorial text-xs font-bold">
+                  {activeGroup.author.avatar_url ? (
+                    <img src={activeGroup.author.avatar_url} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    getInitials(activeGroup.author.display_name)
+                  )}
                 </div>
-                <div>
-                  <p className="text-xs font-semibold leading-tight">{activeGroup.author.display_name}</p>
-                  <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-black/35 px-2 py-0.5 font-mono text-[10px] tabular-nums text-[#AAEFEC]">
-                    <Clock className="h-2.5 w-2.5" /> {timeLeftLabel(activeMoment.expires_at)}
-                  </span>
+                <div className="min-w-0">
+                  <p className="truncate text-[14px] font-semibold leading-tight">
+                    {activeGroup.author.display_name}
+                  </p>
+                  <p className="truncate text-[11px] text-white/75">
+                    /u/{activeGroup.author.username}
+                  </p>
                 </div>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex shrink-0 items-center gap-1.5">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#8ED3CF]/40 bg-[#272B2A]/90 px-2.5 py-1">
+                  <svg className="h-3.5 w-3.5 -rotate-90" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2.5" />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="9"
+                      fill="none"
+                      stroke="#8ED3CF"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeDasharray="56.5"
+                      strokeDashoffset={56.5 * (1 - remainingFraction(activeMoment.expires_at))}
+                    />
+                  </svg>
+                  <span className="font-mono text-[10px] font-semibold tabular-nums text-[#8ED3CF]">
+                    {timeLeftLabel(activeMoment.expires_at)}
+                  </span>
+                </div>
                 {user?.id === activeGroup.author.id && (
                   <button
                     type="button"
                     onClick={() => handleDeleteMoment(activeMoment.id)}
-                    className="spring-press rounded-full bg-black/35 p-2 hover:bg-red-600"
+                    className="spring-press rounded-full bg-black/45 p-2 hover:bg-red-600"
                     aria-label="Delete moment"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -495,7 +521,7 @@ export function MomentsBar() {
                     setActiveGroupIdx(null);
                     void loadGroups();
                   }}
-                  className="spring-press rounded-full bg-black/35 p-2"
+                  className="spring-press rounded-full bg-[#272B2A]/85 p-2"
                   aria-label="Close"
                 >
                   <X className="h-4 w-4" />
@@ -506,22 +532,39 @@ export function MomentsBar() {
             {activeMoment.media_type === "image" && activeMoment.media_url ? (
               <img src={activeMoment.media_url} alt={activeMoment.caption} className="h-full w-full object-cover" />
             ) : (
-              <div className="flex flex-1 items-center justify-center px-8 text-center">
-                <p className="font-editorial text-3xl font-semibold leading-snug text-white">
+              <div className="flex flex-1 items-center justify-center px-6">
+                <div className="w-full rounded-[24px] border border-[#8ED3CF]/25 bg-[#191C1C]/75 p-6 backdrop-blur-md">
+                  <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#8ED3CF]">
+                    Field Note · Ephemeral 6h
+                  </span>
+                  <p className="font-editorial mt-2 text-2xl font-bold leading-snug text-white">
+                    “{activeMoment.caption}”
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {activeMoment.media_type === "image" && activeMoment.caption && (
+              <div className="absolute bottom-14 left-4 right-4 z-20 rounded-[20px] border border-[#8ED3CF]/25 bg-[#191C1C]/80 px-5 py-4 backdrop-blur-md">
+                <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#8ED3CF]">
+                  Field Note · Ephemeral 6h
+                </span>
+                <p className="font-editorial mt-1 text-lg font-semibold leading-snug text-white">
                   {activeMoment.caption}
                 </p>
               </div>
             )}
 
-            {activeMoment.media_type === "image" && activeMoment.caption && (
-              <div className="absolute bottom-14 left-4 right-4 z-20 rounded-[14px] border border-white/15 bg-black/55 px-4 py-3 text-center text-sm text-white backdrop-blur-md">
-                {activeMoment.caption}
-              </div>
-            )}
-
-            <div className="absolute bottom-4 left-4 right-4 z-20 flex items-center justify-between text-xs text-white/85">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/35 px-3 py-1 font-mono text-[11px] tabular-nums backdrop-blur-sm">
+            <div className="absolute bottom-4 left-4 right-4 z-20 flex items-center justify-between text-[11px] text-white/85">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1 font-mono tabular-nums backdrop-blur-sm">
                 <Eye className="h-3.5 w-3.5 text-[#8ED3CF]" /> {activeMoment.views_count} views
+              </span>
+              <span className="rounded-full bg-black/40 px-3 py-1 font-mono text-white/80 backdrop-blur-sm">
+                Fades at{" "}
+                {new Date(activeMoment.expires_at).toLocaleTimeString([], {
+                  hour: "numeric",
+                  minute: "2-digit",
+                })}
               </span>
             </div>
 

@@ -2,32 +2,28 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Flame,
   Headphones,
   MessageSquare,
-  PenLine,
   Search,
   ShieldCheck,
-  TrendingUp,
-  Users,
   X,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { social } from "@/lib/social";
 import type { AuthorSummary, Category, LanguageCode, PostSort, PostSummary, Tag, ThoughtItem } from "@/lib/types";
-import { LANGUAGES } from "@/lib/languages";
+import { getLanguageLabel, LANGUAGES } from "@/lib/languages";
 import { PostCard } from "@/components/PostCard";
 import { MomentsBar } from "@/components/MomentsBar";
 import { ThoughtComposer } from "@/components/ThoughtComposer";
 import { ThoughtCard } from "@/components/ThoughtCard";
 import { FollowButton } from "@/components/FollowButton";
-import { NewsletterCard } from "@/components/NewsletterCard";
 import { useAuth } from "./AuthProvider";
 import { getInitials } from "@/lib/utils";
-import { useSearchParams, useRouter } from "next/navigation";
 
-type FeedTab = "foryou" | "following" | "articles" | "thoughts";
+type FeedTab = "foryou" | "following" | "thoughts" | "articles";
 
 export function HomeFeed() {
   const { user } = useAuth();
@@ -69,7 +65,7 @@ export function HomeFeed() {
 
   useEffect(() => {
     api.listCategories().then(setCategories).catch(() => {});
-    api.listTags().then((t) => setTags(t.slice(0, 14))).catch(() => {});
+    api.listTags().then((t) => setTags(t.slice(0, 12))).catch(() => {});
     api.listPosts({ sort: "trending", page_size: 4 }).then((r) => setTrending(r.items)).catch(() => {});
     social.listPeople(4).then(setPeople).catch(() => {});
   }, [user?.id]);
@@ -130,358 +126,421 @@ export function HomeFeed() {
     updateParams({ q: searchInput.trim() || null });
   };
 
+  const hasFilters = Boolean(activeCategory || activeTag || activeLanguage || activeAnon || activeAudio || activeQuery);
+
   return (
-    <div className="mx-auto max-w-[1320px] px-4 pb-28 pt-6 sm:px-6 md:pb-12">
-      {/* 6-Hour Ephemeral Moments Strip */}
-      <MomentsBar />
+    <div className="grid grid-cols-1 gap-6 px-4 py-4 lg:px-0 lg:py-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+      {/* ================================================================
+          CENTER EDITORIAL & SOCIAL STREAM (Stitch max-w-[680px])
+          ================================================================ */}
+      <div className="mx-auto flex w-full max-w-[680px] flex-col gap-6">
+        {/* 6-Hour Moments Arc Strip */}
+        <MomentsBar />
 
-      {apiError && (
-        <div className="mb-6 rounded-[10px] border border-amber-400/50 bg-amber-500/10 px-5 py-4 text-sm text-amber-900 dark:text-amber-200">
-          {apiError}
+        {apiError && (
+          <div className="rounded-[16px] border border-amber-400/50 bg-amber-500/10 px-5 py-4 text-sm text-amber-900 dark:text-amber-200">
+            {apiError}
+          </div>
+        )}
+
+        {/* Sliding Rounded-Full Pill Feed Tabs */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="tablist"
+            aria-label="Feed streams"
+            className="flex flex-wrap items-center gap-1 rounded-full border p-1 sm:inline-flex"
+            style={{
+              backgroundColor: "var(--surface-container)",
+              borderColor: "var(--border)",
+            }}
+          >
+            {[
+              { id: "foryou" as const, label: "For You" },
+              { id: "following" as const, label: "Following" },
+              { id: "thoughts" as const, label: "Thoughts" },
+              { id: "articles" as const, label: "Articles" },
+            ].map((t) => {
+              const active = activeTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => updateParams({ tab: t.id === "foryou" ? null : t.id })}
+                  className="spring-press rounded-full px-4 py-1.5 text-[14px] font-semibold transition-colors"
+                  style={{
+                    backgroundColor: active ? "var(--accent)" : "transparent",
+                    color: active ? "var(--accent-on)" : "var(--ink-secondary)",
+                  }}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+          <span
+            className="hidden font-mono text-[12px] sm:inline"
+            style={{ color: "var(--ink-muted)" }}
+          >
+            Chronological + Curated
+          </span>
         </div>
-      )}
 
-      <div className="grid gap-8 lg:grid-cols-12">
-        {/* Main Social Stream */}
-        <div className="space-y-6 lg:col-span-8">
-          {/* Feed Tabs */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-1" style={{ borderColor: "var(--border)" }}>
-            <div className="flex items-center gap-5">
-              {[
-                { id: "foryou" as const, label: "For You" },
-                { id: "following" as const, label: "Following" },
-                { id: "thoughts" as const, label: "Thoughts" },
-                { id: "articles" as const, label: "Articles" },
-              ].map((t) => {
-                const active = activeTab === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => updateParams({ tab: t.id === "foryou" ? null : t.id })}
-                    className="-mb-1.5 border-b-2 pb-2.5 text-sm font-semibold transition-colors"
-                    style={{
-                      borderColor: active ? "var(--accent)" : "transparent",
-                      color: active ? "var(--ink)" : "var(--ink-muted)",
-                    }}
-                  >
-                    {t.label}
-                  </button>
-                );
-              })}
-            </div>
+        {/* Inline Thought Composer */}
+        {activeTab !== "articles" && <ThoughtComposer onPosted={loadFeed} />}
 
-            <Link
-              href="/write"
-              className="inline-flex items-center gap-1.5 rounded-[6px] px-3.5 py-1.5 text-xs font-semibold"
-              style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
+        {/* Compact Filter Pills (visible neatly under composer) */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {activeTab !== "thoughts" && (
+            <>
+              <button
+                type="button"
+                onClick={() => updateParams({ anon: activeAnon ? null : "1" })}
+                className="spring-press inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[12px] font-medium"
+                style={{
+                  borderColor: activeAnon ? "var(--tertiary)" : "var(--border)",
+                  backgroundColor: activeAnon ? "var(--tertiary-soft)" : "var(--surface)",
+                  color: activeAnon ? "var(--tertiary-ink)" : "var(--ink-secondary)",
+                }}
+              >
+                <ShieldCheck className="h-3.5 w-3.5" /> Pseudonymous
+              </button>
+              <button
+                type="button"
+                onClick={() => updateParams({ audio: activeAudio ? null : "1" })}
+                className="spring-press inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[12px] font-medium"
+                style={{
+                  borderColor: activeAudio ? "var(--accent)" : "var(--border)",
+                  backgroundColor: activeAudio ? "var(--accent-soft)" : "var(--surface)",
+                  color: activeAudio ? "var(--accent-ink)" : "var(--ink-secondary)",
+                }}
+              >
+                <Headphones className="h-3.5 w-3.5" /> Audio Note
+              </button>
+            </>
+          )}
+
+          {activeTab !== "thoughts" &&
+            categories.slice(0, 6).map((cat) => {
+              const selected = activeCategory === cat.slug;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => updateParams({ category: selected ? null : cat.slug })}
+                  className="spring-press rounded-full px-3 py-1 text-[12px] font-medium"
+                  style={{
+                    backgroundColor: selected ? "var(--accent-soft)" : "var(--surface-container)",
+                    color: selected ? "var(--accent-ink)" : "var(--ink-secondary)",
+                  }}
+                >
+                  {cat.name}
+                </button>
+              );
+            })}
+
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchInput("");
+                router.push(activeTab === "foryou" ? "/" : `/?tab=${activeTab}`);
+              }}
+              className="spring-press inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold"
+              style={{ color: "var(--accent)" }}
             >
-              <PenLine className="h-3.5 w-3.5" /> Write Article
+              <X className="h-3.5 w-3.5" /> Reset
+            </button>
+          )}
+        </div>
+
+        {/* Mobile Search Bar (hidden on xl where right rail has it) */}
+        <form onSubmit={handleSearchSubmit} className="relative xl:hidden">
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
+            style={{ color: "var(--ink-muted)" }}
+          />
+          <input
+            type="search"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search writers, niches, languages..."
+            className="w-full rounded-full border py-2.5 pl-10 pr-4 text-[13px] outline-none focus:ring-2 focus:ring-[var(--accent)]"
+            style={{
+              backgroundColor: "var(--surface-muted)",
+              borderColor: "var(--border)",
+              color: "var(--ink)",
+            }}
+          />
+        </form>
+
+        {/* Hybrid Feed Stream */}
+        {loading ? (
+          <div className="flex flex-col gap-4">
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="h-44 animate-pulse rounded-[16px]"
+                style={{ backgroundColor: "var(--surface-container)" }}
+              />
+            ))}
+          </div>
+        ) : activeTab === "thoughts" ? (
+          thoughts.length === 0 ? (
+            <div
+              className="rounded-[16px] border p-12 text-center text-sm"
+              style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)", color: "var(--ink-muted)" }}
+            >
+              <MessageSquare className="mx-auto mb-2 h-8 w-8 opacity-40" />
+              No Thoughts yet — share the first observation above.
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4">
+              {thoughts.map((th) => (
+                <ThoughtCard key={th.id} thought={th} onRefresh={loadFeed} />
+              ))}
+            </div>
+          )
+        ) : activeTab === "articles" ? (
+          articles.length === 0 ? (
+            <div
+              className="rounded-[16px] border p-12 text-center text-sm"
+              style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)", color: "var(--ink-muted)" }}
+            >
+              No Articles match these filters yet.
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4">
+              {articles.map((post) => (
+                <PostCard key={post.id} post={post} />
+              ))}
+            </div>
+          )
+        ) : (
+          <div className="flex flex-col gap-4">
+            {thoughts.length === 0 && articles.length === 0 ? (
+              <div
+                className="rounded-[16px] border p-12 text-center"
+                style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
+              >
+                <p className="font-editorial text-2xl font-bold" style={{ color: "var(--ink)" }}>
+                  {activeTab === "following" ? "Your Following feed is quiet" : "Welcome to Bahumukh"}
+                </p>
+                <p className="mt-2 text-sm" style={{ color: "var(--ink-muted)" }}>
+                  {activeTab === "following"
+                    ? "Follow writers in Discover to see their Articles and Thoughts here."
+                    : "Share a 500-char Thought above, post a 6-hour Moment, or publish your first Article."}
+                </p>
+                <div className="mt-5 flex justify-center gap-3">
+                  <Link
+                    href="/explore"
+                    className="spring-press rounded-full border px-4 py-2 text-xs font-semibold"
+                    style={{ borderColor: "var(--border-strong)", color: "var(--ink)" }}
+                  >
+                    Discover People
+                  </Link>
+                  <Link
+                    href="/write"
+                    className="spring-press rounded-full px-4 py-2 text-xs font-semibold"
+                    style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
+                  >
+                    Write Article
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <>
+                {thoughts.map((th) => (
+                  <ThoughtCard key={`t-${th.id}`} thought={th} onRefresh={loadFeed} />
+                ))}
+                {articles.map((post) => (
+                  <PostCard key={`a-${post.id}`} post={post} />
+                ))}
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* ================================================================
+          RIGHT DISCOVERY RAIL (Stitch 320px Sticky Rail)
+          ================================================================ */}
+      <aside className="sticky top-6 hidden h-fit flex-col gap-6 xl:flex" aria-label="Discovery rail">
+        {/* Rounded-Full Search */}
+        <form onSubmit={handleSearchSubmit} className="relative">
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
+            style={{ color: "var(--ink-muted)" }}
+          />
+          <input
+            type="search"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search writers, niches, languages..."
+            className="w-full rounded-full border py-2.5 pl-10 pr-4 text-[13px] outline-none focus:ring-2 focus:ring-[var(--accent)]"
+            style={{
+              backgroundColor: "var(--surface-muted)",
+              borderColor: "var(--border)",
+              color: "var(--ink)",
+            }}
+          />
+        </form>
+
+        {/* Discover People Card */}
+        <section
+          className="flex flex-col gap-4 rounded-[16px] border p-4"
+          style={{
+            backgroundColor: "var(--surface)",
+            borderColor: "var(--border)",
+          }}
+        >
+          <div className="flex items-center justify-between">
+            <h2 className="text-[16px] font-semibold" style={{ color: "var(--ink)" }}>
+              Discover People
+            </h2>
+            <Link
+              href="/explore"
+              className="text-[12px] font-medium hover:underline"
+              style={{ color: "var(--accent)" }}
+            >
+              See all
             </Link>
           </div>
 
-          {/* Inline Thought Composer */}
-          {activeTab !== "articles" && <ThoughtComposer onPosted={loadFeed} />}
-
-          {/* Search + Language & Niche Filters */}
-          <div className="space-y-3">
-            <form onSubmit={handleSearchSubmit} className="relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "var(--ink-muted)" }} />
-              <input
-                type="text"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search Articles, Thoughts, post-mortems, UPSC..."
-                className="w-full rounded-[6px] border py-2 pl-10 pr-20 text-sm outline-none focus:border-[var(--accent)]"
-                style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)", color: "var(--ink)" }}
-              />
-              {activeQuery && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchInput("");
-                    updateParams({ q: null });
-                  }}
-                  className="absolute right-14 top-1/2 -translate-y-1/2 p-1 opacity-60 hover:opacity-100"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-              <button
-                type="submit"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-[4px] px-3 py-1 text-xs font-semibold"
-                style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
-              >
-                Find
-              </button>
-            </form>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => updateParams({ lang: null })}
-                className="rounded-full border px-2.5 py-1 text-[11px] font-medium"
-                style={{
-                  borderColor: !activeLanguage ? "var(--ink)" : "var(--border)",
-                  backgroundColor: !activeLanguage ? "var(--ink)" : "var(--surface)",
-                  color: !activeLanguage ? "var(--bg)" : "var(--ink-secondary)",
-                }}
-              >
-                All languages
-              </button>
-              {LANGUAGES.map((l) => (
-                <button
-                  key={l.code}
-                  type="button"
-                  onClick={() => updateParams({ lang: activeLanguage === l.code ? null : l.code })}
-                  className="rounded-full border px-2.5 py-1 text-[11px] font-medium"
-                  style={{
-                    borderColor: activeLanguage === l.code ? "var(--teal)" : "var(--border)",
-                    backgroundColor: activeLanguage === l.code ? "var(--teal-soft)" : "var(--surface)",
-                    color: activeLanguage === l.code ? "var(--teal-ink)" : "var(--ink-secondary)",
-                  }}
-                >
-                  {l.native}
-                </button>
-              ))}
-              {activeTab !== "thoughts" && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => updateParams({ anon: activeAnon ? null : "1" })}
-                    className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium"
-                    style={{
-                      borderColor: activeAnon ? "var(--teal)" : "var(--border)",
-                      backgroundColor: activeAnon ? "var(--teal-soft)" : "var(--surface)",
-                      color: activeAnon ? "var(--teal-ink)" : "var(--ink-secondary)",
-                    }}
-                  >
-                    <ShieldCheck className="h-3 w-3" /> Pseudonymous
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => updateParams({ audio: activeAudio ? null : "1" })}
-                    className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium"
-                    style={{
-                      borderColor: activeAudio ? "var(--teal)" : "var(--border)",
-                      backgroundColor: activeAudio ? "var(--teal-soft)" : "var(--surface)",
-                      color: activeAudio ? "var(--teal-ink)" : "var(--ink-secondary)",
-                    }}
-                  >
-                    <Headphones className="h-3 w-3" /> Audio Note
-                  </button>
-                </>
-              )}
-            </div>
-
-            {activeTab !== "thoughts" && (
-              <div className="flex flex-wrap gap-1.5">
-                {categories.slice(0, 10).map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => updateParams({ category: activeCategory === cat.slug ? null : cat.slug })}
-                    className="rounded-full px-3 py-1 text-[11px] font-medium"
-                    style={{
-                      backgroundColor: activeCategory === cat.slug ? cat.accent_color : "var(--surface-muted)",
-                      color: activeCategory === cat.slug ? "#fff" : "var(--ink-secondary)",
-                    }}
-                  >
-                    {cat.name}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Stream Results */}
-          {loading ? (
-            <div className="space-y-4">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="h-44 animate-pulse rounded-[10px]" style={{ backgroundColor: "var(--surface-muted)" }} />
-              ))}
-            </div>
-          ) : activeTab === "thoughts" ? (
-            thoughts.length === 0 ? (
-              <div className="rounded-[10px] border p-12 text-center text-sm" style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)", color: "var(--ink-muted)" }}>
-                <MessageSquare className="mx-auto mb-2 h-8 w-8 opacity-40" />
-                No Thoughts yet — post the first one above!
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {thoughts.map((th) => (
-                  <ThoughtCard key={th.id} thought={th} onRefresh={loadFeed} />
-                ))}
-              </div>
-            )
-          ) : activeTab === "articles" ? (
-            articles.length === 0 ? (
-              <div className="rounded-[10px] border p-12 text-center text-sm" style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)", color: "var(--ink-muted)" }}>
-                No Articles match these filters yet.
-              </div>
-            ) : (
-              <div className="grid gap-5 sm:grid-cols-2">
-                {articles.map((post) => (
-                  <PostCard key={post.id} post={post} />
-                ))}
-              </div>
-            )
+          {people.length === 0 ? (
+            <p className="text-[12px]" style={{ color: "var(--ink-muted)" }}>
+              Writers who join Bahumukh will appear here to follow.
+            </p>
           ) : (
-            /* Unified For You / Following Stream */
-            <div className="space-y-5">
-              {thoughts.length === 0 && articles.length === 0 ? (
-                <div className="rounded-[10px] border p-12 text-center" style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}>
-                  <p className="font-editorial text-2xl font-bold" style={{ color: "var(--ink)" }}>
-                    {activeTab === "following" ? "Your Following feed is quiet" : "Welcome to Bahumukh"}
-                  </p>
-                  <p className="mt-2 text-sm" style={{ color: "var(--ink-muted)" }}>
-                    {activeTab === "following"
-                      ? "Follow people in Discover to see their Articles and Thoughts here."
-                      : "Share a quick Thought above, post a 6-hour Moment, or write your first long-form Article."}
-                  </p>
-                  <div className="mt-5 flex justify-center gap-3">
-                    <Link
-                      href="/explore"
-                      className="rounded-[6px] border px-4 py-2 text-xs font-semibold"
-                      style={{ borderColor: "var(--border-strong)", color: "var(--ink)" }}
+            <div className="flex flex-col gap-3.5">
+              {people.map((person) => (
+                <div key={person.id} className="flex items-center justify-between gap-2">
+                  <Link href={`/u/${person.username}`} className="flex min-w-0 items-center gap-2.5">
+                    <div
+                      className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold"
+                      style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent-ink)" }}
                     >
-                      Discover People
-                    </Link>
-                    <Link
-                      href="/write"
-                      className="rounded-[6px] px-4 py-2 text-xs font-semibold"
-                      style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
-                    >
-                      Write Article
-                    </Link>
-                  </div>
+                      {person.avatar_url ? (
+                        <img src={person.avatar_url} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        getInitials(person.display_name)
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-[14px] font-semibold" style={{ color: "var(--ink)" }}>
+                        {person.display_name}
+                      </p>
+                      <p className="truncate text-[12px]" style={{ color: "var(--ink-muted)" }}>
+                        /u/{person.username}
+                      </p>
+                    </div>
+                  </Link>
+                  <FollowButton targetProfileId={person.id} initialFollowing={person.is_following} compact />
                 </div>
-              ) : (
-                <>
-                  {thoughts.map((th) => (
-                    <ThoughtCard key={`t-${th.id}`} thought={th} onRefresh={loadFeed} />
-                  ))}
-                  {articles.length > 0 && (
-                    <>
-                      <div className="flex items-center justify-between pt-2">
-                        <h3 className="font-editorial text-2xl font-bold" style={{ color: "var(--ink)" }}>
-                          Featured Articles
-                        </h3>
-                        <button
-                          type="button"
-                          onClick={() => updateParams({ tab: "articles" })}
-                          className="text-xs font-semibold hover:underline"
-                          style={{ color: "var(--accent)" }}
-                        >
-                          View all →
-                        </button>
-                      </div>
-                      <div className="grid gap-5 sm:grid-cols-2">
-                        {articles.map((post) => (
-                          <PostCard key={`a-${post.id}`} post={post} />
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </>
-              )}
+              ))}
             </div>
           )}
-        </div>
+        </section>
 
-        {/* Right Social Sidebar */}
-        <aside className="space-y-6 lg:col-span-4">
-          {/* Who to Follow */}
-          <div className="rounded-[10px] border p-5" style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}>
-            <div className="mb-3 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Users className="h-4 w-4" style={{ color: "var(--teal)" }} />
-                <h3 className="font-editorial text-lg font-bold" style={{ color: "var(--ink)" }}>
-                  Who to Follow
-                </h3>
-              </div>
-              <Link href="/explore" className="text-xs font-medium hover:underline" style={{ color: "var(--accent)" }}>
-                See all
-              </Link>
-            </div>
-            {people.length === 0 ? (
-              <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                Invite writers &amp; friends to follow them here.
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {people.map((person) => (
-                  <div key={person.id} className="flex items-center justify-between gap-2">
-                    <Link href={`/u/${person.username}`} className="flex min-w-0 items-center gap-2.5">
-                      <div
-                        className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold"
-                        style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent-ink)" }}
-                      >
-                        {person.avatar_url ? (
-                          <img src={person.avatar_url} alt="" className="h-full w-full object-cover" />
-                        ) : (
-                          getInitials(person.display_name)
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold" style={{ color: "var(--ink)" }}>{person.display_name}</p>
-                        <p className="truncate text-xs" style={{ color: "var(--ink-muted)" }}>@{person.username}</p>
-                      </div>
-                    </Link>
-                    <FollowButton targetProfileId={person.id} initialFollowing={person.is_following} compact />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+        {/* Trending Articles Card */}
+        <section
+          className="flex flex-col gap-4 rounded-[16px] border p-4"
+          style={{
+            backgroundColor: "var(--surface)",
+            borderColor: "var(--border)",
+          }}
+        >
+          <h2 className="text-[16px] font-semibold" style={{ color: "var(--ink)" }}>
+            Trending Articles
+          </h2>
 
-          {/* Trending Articles */}
-          {trending.length > 0 && (
-            <div className="rounded-[10px] border p-5" style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}>
-              <div className="mb-3 flex items-center gap-2">
-                <TrendingUp className="h-4 w-4" style={{ color: "var(--accent)" }} />
-                <h3 className="font-editorial text-lg font-bold" style={{ color: "var(--ink)" }}>
-                  Trending Articles
-                </h3>
-              </div>
-              <div className="divide-y" style={{ borderColor: "var(--border)" }}>
-                {trending.map((post, i) => (
-                  <PostCard key={post.id} post={post} variant="compact" index={i} />
-                ))}
-              </div>
-            </div>
-          )}
-
-          <NewsletterCard />
-
-          {tags.length > 0 && (
-            <div className="rounded-[10px] border p-5" style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}>
-              <div className="mb-3 flex items-center gap-2">
-                <Flame className="h-4 w-4" style={{ color: "var(--accent)" }} />
-                <h3 className="font-editorial text-lg font-bold" style={{ color: "var(--ink)" }}>
-                  Topics
-                </h3>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {tags.map((tag) => (
-                  <button
-                    key={tag.id}
-                    type="button"
-                    onClick={() => updateParams({ tag: activeTag === tag.slug ? null : tag.slug, tab: "articles" })}
-                    className="rounded-full border px-2.5 py-1 text-xs font-medium hover:border-[var(--accent)]"
-                    style={{
-                      borderColor: activeTag === tag.slug ? "var(--accent)" : "var(--border)",
-                      color: activeTag === tag.slug ? "var(--accent)" : "var(--ink-secondary)",
-                    }}
+          {trending.length === 0 ? (
+            <p className="text-[12px]" style={{ color: "var(--ink-muted)" }}>
+              Publish your first long-form Article to see it trend here.
+            </p>
+          ) : (
+            <div className="flex flex-col divide-y" style={{ borderColor: "var(--border)" }}>
+              {trending.map((post) => (
+                <Link
+                  key={post.id}
+                  href={`/post/${post.slug}`}
+                  className="group flex flex-col gap-1 py-3 first:pt-0 last:pb-0"
+                >
+                  <span
+                    className="text-[11px] font-medium"
+                    style={{ color: "var(--accent)" }}
                   >
-                    #{tag.name}
-                  </button>
-                ))}
-              </div>
+                    {post.category?.name || "Essay"} · {getLanguageLabel(post.language)}
+                  </span>
+                  <h3
+                    className="font-editorial text-[16px] font-semibold leading-snug group-hover:underline"
+                    style={{ color: "var(--ink)" }}
+                  >
+                    {post.title}
+                  </h3>
+                  <span
+                    className="font-mono text-[11px] tabular-nums"
+                    style={{ color: "var(--ink-muted)" }}
+                  >
+                    {post.reading_time_minutes} min read
+                    {post.audio_url ? " · Audio" : ""}
+                    {post.is_anonymous ? " · Pseudonymous" : ""}
+                  </span>
+                </Link>
+              ))}
             </div>
           )}
-        </aside>
-      </div>
+        </section>
+
+        {/* Reading Topics / Tags */}
+        {tags.length > 0 && (
+          <section
+            className="flex flex-col gap-3 rounded-[16px] border p-4"
+            style={{
+              backgroundColor: "var(--surface)",
+              borderColor: "var(--border)",
+            }}
+          >
+            <div className="flex items-center gap-1.5">
+              <Flame className="h-4 w-4" style={{ color: "var(--accent)" }} />
+              <h2 className="text-[14px] font-semibold" style={{ color: "var(--ink)" }}>
+                Popular Topics
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {tags.map((tag) => (
+                <button
+                  key={tag.id}
+                  type="button"
+                  onClick={() => updateParams({ tag: activeTag === tag.slug ? null : tag.slug, tab: "articles" })}
+                  className="spring-press rounded-full px-2.5 py-1 text-[11px] font-medium"
+                  style={{
+                    backgroundColor: activeTag === tag.slug ? "var(--accent-soft)" : "var(--surface-container)",
+                    color: activeTag === tag.slug ? "var(--accent-ink)" : "var(--ink-secondary)",
+                  }}
+                >
+                  #{tag.name}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Regional Editions quick selector (also visible on xl rail) */}
+        <section
+          className="rounded-[16px] border p-4"
+          style={{ backgroundColor: "var(--surface-muted)", borderColor: "var(--border)" }}
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--accent)" }}>
+            Multilingual Stream
+          </p>
+          <p className="mt-1 text-[12px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+            Switch languages anytime from the left rail:{" "}
+            {LANGUAGES.filter((l) => l.code !== "en").map((l) => l.native).join(" · ")}.
+          </p>
+        </section>
+      </aside>
     </div>
   );
 }

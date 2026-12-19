@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import Link from "next/link";
-import { ImagePlus, Loader2, PenLine, ShieldCheck, X } from "lucide-react";
+import { ImagePlus, Languages, Loader2, ShieldCheck, X } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { social } from "@/lib/social";
 import type { LanguageCode } from "@/lib/types";
@@ -20,7 +20,7 @@ interface ThoughtComposerProps {
 export function ThoughtComposer({
   onPosted,
   parentId = null,
-  placeholder = "Share a quick thought, observation, or question...",
+  placeholder = "Share a Thought (max 500 chars) — an observation, book quote, or field note...",
   compact = false,
 }: ThoughtComposerProps) {
   const { user, profile } = useAuth();
@@ -38,20 +38,20 @@ export function ThoughtComposer({
     if (compact) return null;
     return (
       <div
-        className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border p-5"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border p-5"
         style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
       >
         <div>
           <p className="font-editorial text-lg font-bold" style={{ color: "var(--ink)" }}>
-            Join the conversation
+            Join Bahumukh
           </p>
-          <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-            Sign in to post quick Thoughts, share 6-hour Moments, follow writers, or publish long-form Articles.
+          <p className="text-[13px]" style={{ color: "var(--ink-muted)" }}>
+            Sign in to post 500-char Thoughts, 6-hour Moments, or long-form Articles with Audio Companions.
           </p>
         </div>
         <Link
           href="/login"
-          className="rounded-[6px] px-4 py-2 text-xs font-semibold"
+          className="spring-press rounded-full px-5 py-2 text-[13px] font-semibold"
           style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
         >
           Sign in
@@ -102,13 +102,16 @@ export function ThoughtComposer({
   return (
     <form
       onSubmit={handleSubmit}
-      className={`rounded-[10px] border ${compact ? "p-3.5" : "p-5"}`}
+      className={`flex flex-col gap-3 rounded-[16px] border ${compact ? "p-3.5" : "p-4 sm:p-5"}`}
       style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
     >
       <div className="flex items-start gap-3">
         <div
-          className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold"
-          style={{ backgroundColor: isAnonymous ? "var(--teal-soft)" : "var(--accent-soft)", color: isAnonymous ? "var(--teal-ink)" : "var(--accent-ink)" }}
+          className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold"
+          style={{
+            backgroundColor: isAnonymous ? "var(--tertiary-soft)" : "var(--accent-soft)",
+            color: isAnonymous ? "var(--tertiary-ink)" : "var(--accent-ink)",
+          }}
         >
           {isAnonymous ? (
             <ShieldCheck className="h-4 w-4" />
@@ -119,14 +122,14 @@ export function ThoughtComposer({
           )}
         </div>
 
-        <div className="min-w-0 flex-1 space-y-2.5">
+        <div className="min-w-0 flex-1 space-y-2">
           <textarea
-            rows={compact ? 2 : 3}
+            rows={compact ? 2 : 2}
             maxLength={500}
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder={placeholder}
-            className="w-full resize-none bg-transparent text-sm leading-relaxed outline-none"
+            className="w-full resize-none bg-transparent text-[15px] leading-relaxed outline-none placeholder:opacity-70"
             style={{ color: "var(--ink)" }}
           />
 
@@ -135,16 +138,25 @@ export function ThoughtComposer({
               type="text"
               value={pseudonym}
               onChange={(e) => setPseudonym(e.target.value)}
-              placeholder="Optional pseudonym"
+              placeholder="Optional pen name"
               maxLength={48}
-              className="w-full max-w-xs rounded-[6px] border px-3 py-1.5 text-xs outline-none"
-              style={{ backgroundColor: "var(--bg)", borderColor: "var(--border)", color: "var(--ink)" }}
+              className="w-full max-w-xs rounded-full border px-3.5 py-1.5 text-xs outline-none focus:border-[var(--accent)]"
+              style={{
+                backgroundColor: "var(--surface-muted)",
+                borderColor: "var(--border)",
+                color: "var(--ink)",
+              }}
             />
           )}
 
           {imageUrl && (
             <div className="relative inline-block">
-              <img src={imageUrl} alt="" className="max-h-48 rounded-[8px] border object-cover" style={{ borderColor: "var(--border)" }} />
+              <img
+                src={imageUrl}
+                alt=""
+                className="max-h-48 rounded-[12px] border object-cover"
+                style={{ borderColor: "var(--border)" }}
+              />
               <button
                 type="button"
                 onClick={() => setImageUrl(null)}
@@ -154,87 +166,97 @@ export function ThoughtComposer({
               </button>
             </div>
           )}
+        </div>
+      </div>
 
-          {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-red-600">{error}</p>}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-2.5" style={{ borderColor: "var(--border)" }}>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void handleUpload(f);
-                  e.target.value = "";
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"
+        style={{ borderColor: "var(--border)" }}
+      >
+        <div className="flex flex-wrap items-center gap-1.5">
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void handleUpload(f);
+              e.target.value = "";
+            }}
+          />
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => fileRef.current?.click()}
+            className="spring-press inline-flex items-center gap-1 rounded-full px-3 py-1 text-[12px] font-medium"
+            style={{
+              backgroundColor: "var(--surface-muted)",
+              color: "var(--ink-secondary)",
+            }}
+          >
+            {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImagePlus className="h-3.5 w-3.5" />}
+            Photo
+          </button>
+
+          {!compact && (
+            <>
+              <label
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[12px] font-medium"
+                style={{
+                  backgroundColor: "var(--accent-soft)",
+                  color: "var(--accent-ink)",
                 }}
-              />
+              >
+                <Languages className="h-3.5 w-3.5" />
+                <select
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value as LanguageCode)}
+                  className="bg-transparent text-[12px] font-medium outline-none"
+                >
+                  {LANGUAGES.map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.native}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
               <button
                 type="button"
-                disabled={uploading}
-                onClick={() => fileRef.current?.click()}
-                className="inline-flex items-center gap-1 rounded-[6px] px-2 py-1 text-xs hover:bg-[var(--surface-muted)]"
-                style={{ color: "var(--ink-secondary)" }}
-                title="Attach photo"
+                aria-pressed={isAnonymous}
+                onClick={() => setIsAnonymous((v) => !v)}
+                className="spring-press inline-flex items-center gap-1 rounded-full px-3 py-1 text-[12px] font-medium"
+                style={{
+                  backgroundColor: isAnonymous ? "var(--tertiary-soft)" : "var(--surface-muted)",
+                  color: isAnonymous ? "var(--tertiary-ink)" : "var(--ink-secondary)",
+                }}
               >
-                {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImagePlus className="h-3.5 w-3.5" />}
-                Photo
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Pseudonymous
               </button>
+            </>
+          )}
+        </div>
 
-              {!compact && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setIsAnonymous((v) => !v)}
-                    className="inline-flex items-center gap-1 rounded-[6px] px-2 py-1 text-xs transition-colors"
-                    style={{
-                      backgroundColor: isAnonymous ? "var(--teal-soft)" : "transparent",
-                      color: isAnonymous ? "var(--teal-ink)" : "var(--ink-secondary)",
-                    }}
-                  >
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    Pseudonymous
-                  </button>
-
-                  <select
-                    value={language}
-                    onChange={(e) => setLanguage(e.target.value as LanguageCode)}
-                    className="rounded-[6px] border px-2 py-1 text-xs outline-none"
-                    style={{ backgroundColor: "var(--bg)", borderColor: "var(--border)", color: "var(--ink-secondary)" }}
-                  >
-                    {LANGUAGES.map((l) => (
-                      <option key={l.code} value={l.code}>{l.native}</option>
-                    ))}
-                  </select>
-                </>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <span className="tabular-nums text-[11px]" style={{ color: "var(--ink-muted)" }}>
-                {content.length}/500
-              </span>
-              {!compact && (
-                <Link
-                  href="/write"
-                  className="hidden items-center gap-1 rounded-[6px] border px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--surface-muted)] sm:inline-flex"
-                  style={{ borderColor: "var(--border)", color: "var(--ink-secondary)" }}
-                >
-                  <PenLine className="h-3 w-3" /> Article
-                </Link>
-              )}
-              <button
-                type="submit"
-                disabled={posting || !content.trim()}
-                className="inline-flex items-center gap-1.5 rounded-[6px] px-4 py-1.5 text-xs font-semibold disabled:opacity-50"
-                style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
-              >
-                {posting && <Loader2 className="h-3 w-3 animate-spin" />}
-                {parentId ? "Reply" : "Post Thought"}
-              </button>
-            </div>
-          </div>
+        <div className="flex items-center gap-3">
+          <span
+            className="font-mono text-[12px] tabular-nums"
+            style={{ color: "var(--ink-muted)" }}
+          >
+            {content.length}/500
+          </span>
+          <button
+            type="submit"
+            disabled={posting || !content.trim()}
+            className="spring-press inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[14px] font-semibold disabled:opacity-50"
+            style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
+          >
+            {posting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            {parentId ? "Reply" : "Post Thought"}
+          </button>
         </div>
       </div>
     </form>

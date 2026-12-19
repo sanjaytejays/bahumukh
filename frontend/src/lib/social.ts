@@ -101,7 +101,7 @@ export const social = {
         media_type: String(r.media_type) === "image" ? "image" : "text",
         media_url: r.media_url ? String(r.media_url) : null,
         caption: String(r.caption || ""),
-        bg_color: String(r.bg_color || "#491531"),
+        bg_color: String(r.bg_color || "#004442"),
         views_count: Number(r.views_count || 0),
         created_at: String(r.created_at),
         expires_at: String(r.expires_at),
@@ -139,7 +139,7 @@ export const social = {
       media_type: input.media_type,
       media_url: input.media_url || null,
       caption: input.caption.trim(),
-      bg_color: input.bg_color || "#491531",
+      bg_color: input.bg_color || "#004442",
       expires_at: expiresAt,
     });
     if (error) throw new ApiError(error.message);

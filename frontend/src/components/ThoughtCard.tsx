@@ -27,6 +27,7 @@ export function ThoughtCard({ thought, onRefresh }: ThoughtCardProps) {
   const [repliesCount, setRepliesCount] = useState(thought.replies_count);
 
   const isAnon = thought.is_anonymous || thought.author.is_anonymous;
+  const shown = thought.reposted_thought || thought;
 
   const handleLike = async () => {
     if (!user) {
@@ -45,7 +46,7 @@ export function ThoughtCard({ thought, onRefresh }: ThoughtCardProps) {
     }
     const targetId = thought.repost_of_id || thought.id;
     await social.createThought({
-      content: thought.reposted_thought?.content || thought.content,
+      content: shown.content,
       language: thought.language,
       repost_of_id: targetId,
     });
@@ -70,159 +71,198 @@ export function ThoughtCard({ thought, onRefresh }: ThoughtCardProps) {
   };
 
   const AuthorTag = ({ children }: { children: React.ReactNode }) =>
-    isAnon ? <span className="font-semibold" style={{ color: "var(--ink)" }}>{children}</span> : (
-      <Link href={`/u/${thought.author.username}`} className="font-semibold hover:underline" style={{ color: "var(--ink)" }}>
+    isAnon ? (
+      <span className="text-[15px] font-semibold" style={{ color: "var(--ink)" }}>
+        {children}
+      </span>
+    ) : (
+      <Link
+        href={`/u/${shown.author.username}`}
+        className="text-[15px] font-semibold hover:underline"
+        style={{ color: "var(--ink)" }}
+      >
         {children}
       </Link>
     );
 
   return (
     <article
-      className="animate-card-enter hover-lift rounded-[16px] border p-5"
-      style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
+      className="animate-card-enter hover-lift flex flex-col gap-3.5 rounded-[16px] border p-5 sm:p-6"
+      style={{
+        backgroundColor: "var(--surface)",
+        borderColor: "var(--border)",
+      }}
     >
       {thought.reposted_thought && (
-        <p className="mb-2 flex items-center gap-1.5 text-[11px] font-medium" style={{ color: "var(--teal)" }}>
+        <p className="flex items-center gap-1.5 font-mono text-[11px] font-medium" style={{ color: "var(--accent)" }}>
           <Repeat2 className="h-3.5 w-3.5" /> {thought.author.display_name} reposted
         </p>
       )}
 
-      <div className="flex items-start gap-3">
-        <div
-          className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold"
-          style={{
-            backgroundColor: isAnon ? "var(--teal-soft)" : "var(--surface-muted)",
-            color: isAnon ? "var(--teal-ink)" : "var(--ink)",
-          }}
-        >
-          {isAnon ? (
-            <ShieldCheck className="h-4 w-4" />
-          ) : thought.author.avatar_url ? (
-            <img src={thought.author.avatar_url} alt="" className="h-full w-full object-cover" />
-          ) : (
-            getInitials(thought.author.display_name)
-          )}
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5 text-sm">
-              <AuthorTag>
-                {thought.reposted_thought ? thought.reposted_thought.author.display_name : thought.author.display_name}
-              </AuthorTag>
-              {!isAnon && (
-                <span className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                  @{thought.reposted_thought ? thought.reposted_thought.author.username : thought.author.username}
-                </span>
-              )}
-              {isAnon && (
-                <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: "var(--teal-soft)", color: "var(--teal-ink)" }}>
-                  Pseudonymous
-                </span>
-              )}
-              {thought.language !== "en" && (
-                <span className="rounded px-1.5 py-0.5 text-[10px]" style={{ backgroundColor: "var(--surface-muted)", color: "var(--ink-muted)" }}>
-                  {getLanguageLabel(thought.language)}
-                </span>
-              )}
-              <span className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                · {formatRelativeDate(thought.created_at)}
-              </span>
-            </div>
-
-            {user?.id === thought.author.id && (
-              <button
-                type="button"
-                onClick={handleDelete}
-                className="rounded p-1 text-red-600 opacity-70 hover:bg-red-500/10 hover:opacity-100"
-                aria-label="Delete thought"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
+      {/* Stitch Header */}
+      <header className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-3 min-w-0">
+          <div
+            className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold"
+            style={{
+              backgroundColor: isAnon ? "var(--tertiary-soft)" : "var(--accent-soft)",
+              color: isAnon ? "var(--tertiary-ink)" : "var(--accent-ink)",
+            }}
+          >
+            {isAnon ? (
+              <ShieldCheck className="h-4 w-4" />
+            ) : shown.author.avatar_url ? (
+              <img src={shown.author.avatar_url} alt="" className="h-full w-full object-cover" />
+            ) : (
+              getInitials(shown.author.display_name)
             )}
           </div>
 
-          <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-            {thought.reposted_thought ? thought.reposted_thought.content : thought.content}
-          </p>
-
-          {thought.image_url && (
-            <img
-              src={thought.image_url}
-              alt=""
-              className="mt-3 max-h-80 w-full rounded-[8px] border object-cover"
-              style={{ borderColor: "var(--border)" }}
-            />
-          )}
-
-          {/* Action bar */}
-          <div className="mt-3.5 flex items-center gap-6 text-xs" style={{ color: "var(--ink-muted)" }}>
-            <button
-              type="button"
-              onClick={handleLike}
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
-              style={{ color: liked ? "var(--accent)" : undefined }}
-            >
-              <Heart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} />
-              <span className="tabular-nums">{likes}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleReplies}
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--teal)]"
-            >
-              <MessageCircle className="h-4 w-4" />
-              <span className="tabular-nums">{repliesCount}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleRepost}
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--teal)]"
-            >
-              <Repeat2 className="h-4 w-4" />
-              <span className="tabular-nums">{reposts}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigator.clipboard?.writeText(`${window.location.origin}/?tab=thoughts`)}
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--ink)]"
-              aria-label="Share thought"
-            >
-              <Share2 className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          {/* Replies Thread */}
-          {showReplies && (
-            <div className="mt-4 space-y-3 border-l-2 pl-4" style={{ borderColor: "var(--border)" }}>
-              <ThoughtComposer
-                compact
-                parentId={thought.id}
-                placeholder="Write a reply..."
-                onPosted={async () => {
-                  const list = await social.listThoughts({ parentId: thought.id });
-                  setReplies(list);
-                  setRepliesCount(list.length);
+          <div className="flex min-w-0 flex-col leading-tight">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <AuthorTag>{shown.author.display_name}</AuthorTag>
+              <span
+                className="rounded-full px-2 py-0.5 text-[11px] font-medium"
+                style={{
+                  backgroundColor: isAnon ? "var(--tertiary-soft)" : "var(--accent-soft)",
+                  color: isAnon ? "var(--tertiary-ink)" : "var(--accent-ink)",
                 }}
-              />
-              {replies.map((reply) => (
-                <div key={reply.id} className="rounded-[8px] border p-3" style={{ backgroundColor: "var(--bg)", borderColor: "var(--border)" }}>
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="font-semibold" style={{ color: "var(--ink)" }}>{reply.author.display_name}</span>
-                    <span style={{ color: "var(--ink-muted)" }}>· {formatRelativeDate(reply.created_at)}</span>
-                  </div>
-                  <p className="mt-1 whitespace-pre-wrap text-sm" style={{ color: "var(--ink-secondary)" }}>
-                    {reply.content}
-                  </p>
-                </div>
-              ))}
+              >
+                {isAnon ? "Pseudonymous" : "Thought"}
+              </span>
             </div>
+            <span className="text-[12px]" style={{ color: "var(--ink-muted)" }}>
+              {isAnon ? "Protected identity" : `/u/${shown.author.username}`} · {formatRelativeDate(thought.created_at)}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <span
+            className="rounded-full px-2.5 py-1 text-[11px] font-medium"
+            style={{
+              backgroundColor: "var(--surface-container)",
+              color: "var(--ink-secondary)",
+            }}
+          >
+            {getLanguageLabel(thought.language)}
+          </span>
+          {user?.id === thought.author.id && (
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="rounded-full p-1.5 text-red-600 opacity-70 hover:bg-red-500/10 hover:opacity-100"
+              aria-label="Delete thought"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
           )}
         </div>
-      </div>
+      </header>
+
+      {/* Body */}
+      <p
+        className="whitespace-pre-wrap text-[15px] leading-[1.52]"
+        style={{ color: "var(--ink)" }}
+      >
+        {shown.content}
+      </p>
+
+      {/* Media */}
+      {thought.image_url && (
+        <img
+          src={thought.image_url}
+          alt=""
+          className="max-h-80 w-full rounded-[12px] border object-cover"
+          style={{ borderColor: "var(--border)" }}
+        />
+      )}
+
+      {/* Footer Engagement */}
+      <footer
+        className="flex items-center justify-between border-t pt-3"
+        style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}
+      >
+        <div className="flex items-center gap-6">
+          <button
+            type="button"
+            onClick={handleLike}
+            className="spring-press inline-flex items-center gap-1.5 font-mono text-[12px] tabular-nums transition-colors hover:text-[var(--accent)]"
+            style={{ color: liked ? "var(--accent)" : undefined }}
+          >
+            <Heart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} />
+            <span>{likes}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleReplies}
+            className="spring-press inline-flex items-center gap-1.5 font-mono text-[12px] tabular-nums transition-colors hover:text-[var(--accent)]"
+          >
+            <MessageCircle className="h-4 w-4" />
+            <span>{repliesCount}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleRepost}
+            className="spring-press inline-flex items-center gap-1.5 font-mono text-[12px] tabular-nums transition-colors hover:text-[var(--accent)]"
+          >
+            <Repeat2 className="h-4 w-4" />
+            <span>{reposts}</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => navigator.clipboard?.writeText(`${window.location.origin}/?tab=thoughts`)}
+          className="spring-press hover:text-[var(--accent)]"
+          aria-label="Share thought"
+        >
+          <Share2 className="h-4 w-4" />
+        </button>
+      </footer>
+
+      {/* Threaded Replies */}
+      {showReplies && (
+        <div
+          className="flex flex-col gap-3 border-l-2 pl-4 pt-1"
+          style={{ borderColor: "var(--border)" }}
+        >
+          <ThoughtComposer
+            compact
+            parentId={thought.id}
+            placeholder="Write a reply..."
+            onPosted={async () => {
+              const list = await social.listThoughts({ parentId: thought.id });
+              setReplies(list);
+              setRepliesCount(list.length);
+            }}
+          />
+          {replies.map((reply) => (
+            <div
+              key={reply.id}
+              className="rounded-[12px] p-3"
+              style={{ backgroundColor: "var(--surface-muted)" }}
+            >
+              <div className="flex items-center gap-2 text-xs">
+                <span className="font-semibold" style={{ color: "var(--ink)" }}>
+                  {reply.author.display_name}
+                </span>
+                <span style={{ color: "var(--ink-muted)" }}>
+                  · {formatRelativeDate(reply.created_at)}
+                </span>
+              </div>
+              <p
+                className="mt-1 whitespace-pre-wrap text-sm"
+                style={{ color: "var(--ink-secondary)" }}
+              >
+                {reply.content}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
     </article>
   );
 }

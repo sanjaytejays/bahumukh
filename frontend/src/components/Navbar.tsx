@@ -1,39 +1,42 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Bell,
   BookOpen,
+  Compass,
+  Home,
   LayoutDashboard,
   LogOut,
-  Menu,
   Moon,
-  PenLine,
+  PenSquare,
   Search,
   Settings,
+  ShieldAlert,
   Sun,
   User as UserIcon,
-  Users,
-  X,
 } from "lucide-react";
 import { useAuth } from "./AuthProvider";
 import { useTheme } from "./ThemeProvider";
+import { BrandMark } from "./BrandMark";
 import { SearchModal } from "./SearchModal";
 import { social } from "@/lib/social";
+import { LANGUAGES } from "@/lib/languages";
 import { getInitials } from "@/lib/utils";
 
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, profile, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [searchOpen, setSearchOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
-  const menuRef = useRef<HTMLDivElement>(null);
+
+  const activeLang = searchParams.get("lang") || "";
+  const activeTab = searchParams.get("tab") || "";
 
   useEffect(() => {
     if (!user) {
@@ -54,376 +57,381 @@ export function Navbar() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  useEffect(() => {
-    const onClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", onClickOutside);
-    return () => document.removeEventListener("mousedown", onClickOutside);
-  }, []);
-
-  useEffect(() => {
-    setMobileOpen(false);
-    setMenuOpen(false);
-  }, [pathname]);
+  const handleLanguagePick = (code: string | null) => {
+    const next = new URLSearchParams(pathname === "/" ? searchParams.toString() : "");
+    if (!code) next.delete("lang");
+    else next.set("lang", code);
+    const qs = next.toString();
+    router.push(qs ? `/?${qs}` : "/");
+  };
 
   const handleSignOut = async () => {
     await signOut();
     router.push("/");
   };
 
-  const displayName = profile?.display_name || user?.email?.split("@")[0] || "Writer";
+  const displayName = profile?.display_name || user?.email?.split("@")[0] || "Sign in";
+  const handleLabel = profile ? `/u/${profile.username}` : "Create account";
+  const profileHref = user && profile ? `/u/${profile.username}` : "/login";
+
+  const navItems = [
+    {
+      href: "/",
+      label: "Feed",
+      icon: Home,
+      active: pathname === "/" && activeTab !== "articles",
+    },
+    {
+      href: "/explore",
+      label: "Discover",
+      icon: Compass,
+      active: pathname === "/explore",
+    },
+    {
+      href: "/?tab=articles",
+      label: "Articles",
+      icon: BookOpen,
+      active: (pathname === "/" && activeTab === "articles") || pathname.startsWith("/post/"),
+    },
+    {
+      href: user ? "/notifications" : "/login",
+      label: "Alerts",
+      icon: Bell,
+      active: pathname === "/notifications",
+      badge: unreadCount,
+    },
+    {
+      href: profileHref,
+      label: "Profile",
+      icon: UserIcon,
+      active: pathname.startsWith("/u/") || pathname === "/login",
+    },
+  ];
 
   return (
     <>
-      <header
-        className="glass-surface sticky top-0 z-40 border-b transition-colors"
-        style={{ borderColor: "var(--border)" }}
+      {/* ================================================================
+          DESKTOP LEFT NAVIGATION RAIL (Stitch 240px Sticky Shell)
+          ================================================================ */}
+      <aside
+        className="sticky top-0 hidden h-screen w-[240px] shrink-0 flex-col justify-between py-6 lg:flex"
+        aria-label="Primary sidebar"
       >
-        <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6">
-          {/* Brand */}
-          <div className="flex items-center gap-8">
-            <Link href="/" className="spring-press group flex items-center gap-2.5">
-              <span
-                className="flex h-9 w-9 items-center justify-center rounded-[10px] font-editorial text-lg font-bold transition-transform group-hover:rotate-3"
-                style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
-              >
-                B
-              </span>
-              <span className="font-editorial text-2xl font-bold tracking-tight" style={{ color: "var(--ink)" }}>
-                Bahumukh
-              </span>
-            </Link>
-
-            <nav className="hidden items-center gap-6 md:flex">
-              <Link
-                href="/"
-                className="text-sm font-medium transition-colors"
-                style={{ color: pathname === "/" ? "var(--ink)" : "var(--ink-muted)" }}
-              >
-                Feed
-              </Link>
-              <Link
-                href="/?tab=articles"
-                className="text-sm font-medium transition-colors"
-                style={{ color: "var(--ink-muted)" }}
-              >
-                Articles
-              </Link>
-              <Link
-                href="/explore"
-                className="text-sm font-medium transition-colors"
-                style={{ color: pathname === "/explore" ? "var(--ink)" : "var(--ink-muted)" }}
-              >
-                Discover
-              </Link>
-              {user && (
-                <Link
-                  href="/dashboard"
-                  className="text-sm font-medium transition-colors"
-                  style={{ color: pathname === "/dashboard" ? "var(--ink)" : "var(--ink-muted)" }}
-                >
-                  Studio
-                </Link>
-              )}
-            </nav>
+        <div className="flex flex-col gap-6 overflow-y-auto pr-1">
+          <div className="px-2">
+            <BrandMark />
           </div>
 
-          {/* Right actions */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors hover:border-[var(--border-strong)]"
-              style={{
-                backgroundColor: "var(--surface)",
-                borderColor: "var(--border)",
-                color: "var(--ink-muted)",
-              }}
-              aria-label="Search stories"
-            >
-              <Search className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Search</span>
-              <kbd
-                className="hidden rounded border px-1.5 py-0.5 font-mono text-[10px] sm:inline"
-                style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}
+          <nav aria-label="Primary" className="flex flex-col gap-1">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  aria-current={item.active ? "page" : undefined}
+                  className="spring-press flex items-center justify-between rounded-full px-4 py-2.5 text-[14px] font-semibold transition-colors"
+                  style={{
+                    backgroundColor: item.active ? "var(--accent-soft)" : "transparent",
+                    color: item.active ? "var(--accent-ink)" : "var(--ink-secondary)",
+                  }}
+                >
+                  <span className="flex items-center gap-3.5">
+                    <Icon
+                      className="h-5 w-5"
+                      strokeWidth={item.active ? 2.4 : 1.9}
+                    />
+                    <span>{item.label}</span>
+                  </span>
+                  {item.badge && item.badge > 0 ? (
+                    <span
+                      className="rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums"
+                      style={{
+                        backgroundColor: "var(--accent)",
+                        color: "var(--accent-on)",
+                      }}
+                    >
+                      {item.badge > 99 ? "99+" : item.badge}
+                    </span>
+                  ) : null}
+                </Link>
+              );
+            })}
+
+            {user && (
+              <Link
+                href="/dashboard"
+                className="spring-press flex items-center gap-3.5 rounded-full px-4 py-2.5 text-[14px] font-semibold transition-colors"
+                style={{
+                  backgroundColor: pathname === "/dashboard" ? "var(--accent-soft)" : "transparent",
+                  color: pathname === "/dashboard" ? "var(--accent-ink)" : "var(--ink-secondary)",
+                }}
               >
-                ⌘K
-              </kbd>
-            </button>
+                <LayoutDashboard className="h-5 w-5" strokeWidth={pathname === "/dashboard" ? 2.4 : 1.9} />
+                <span>Studio</span>
+              </Link>
+            )}
+
+            {profile?.role === "admin" && (
+              <Link
+                href="/admin"
+                className="spring-press flex items-center gap-3.5 rounded-full px-4 py-2.5 text-[14px] font-semibold transition-colors"
+                style={{
+                  backgroundColor: pathname === "/admin" ? "var(--tertiary-soft)" : "transparent",
+                  color: "var(--tertiary)",
+                }}
+              >
+                <ShieldAlert className="h-5 w-5" />
+                <span>Moderation</span>
+              </Link>
+            )}
+          </nav>
+
+          {/* Primary Stadium Pill CTA */}
+          <Link
+            href="/write"
+            className="spring-press inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-[14px] font-semibold hover:opacity-90"
+            style={{
+              backgroundColor: "var(--accent)",
+              color: "var(--accent-on)",
+              boxShadow: "var(--ambient-shadow)",
+            }}
+          >
+            <PenSquare className="h-4 w-4" />
+            <span>Write Article</span>
+          </Link>
+
+          {/* Regional Reading Editions */}
+          <div
+            className="flex flex-col gap-2.5 border-t pt-4"
+            style={{ borderColor: "var(--border)" }}
+          >
+            <span
+              className="px-2 text-[12px] font-medium"
+              style={{ color: "var(--ink-muted)" }}
+            >
+              Reading Editions
+            </span>
+            <div className="flex flex-wrap gap-1.5 px-1">
+              <button
+                type="button"
+                onClick={() => handleLanguagePick(null)}
+                className="spring-press rounded-full px-2.5 py-1 text-[12px] font-medium"
+                style={{
+                  backgroundColor: !activeLang ? "var(--accent-soft)" : "var(--surface-container)",
+                  color: !activeLang ? "var(--accent-ink)" : "var(--ink-secondary)",
+                }}
+              >
+                All
+              </button>
+              {LANGUAGES.filter((l) => l.code !== "en").map((lang) => {
+                const selected = activeLang === lang.code;
+                return (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    onClick={() => handleLanguagePick(selected ? null : lang.code)}
+                    className="spring-press rounded-full px-2.5 py-1 text-[12px] font-medium"
+                    style={{
+                      backgroundColor: selected ? "var(--accent-soft)" : "var(--surface-container)",
+                      color: selected ? "var(--accent-ink)" : "var(--ink-secondary)",
+                    }}
+                  >
+                    {lang.native}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Profile + Theme Toggle Card */}
+        <div
+          className="flex flex-col gap-2 rounded-[16px] border p-2.5"
+          style={{
+            backgroundColor: "var(--surface-muted)",
+            borderColor: "var(--border)",
+          }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <Link href={profileHref} className="flex min-w-0 items-center gap-2.5">
+              <div
+                className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold"
+                style={{
+                  backgroundColor: "var(--accent-soft)",
+                  color: "var(--accent-ink)",
+                }}
+              >
+                {profile?.avatar_url ? (
+                  <img
+                    src={profile.avatar_url}
+                    alt={displayName}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  getInitials(displayName)
+                )}
+              </div>
+              <div className="min-w-0">
+                <p
+                  className="truncate text-[12px] font-semibold"
+                  style={{ color: "var(--ink)" }}
+                >
+                  {displayName}
+                </p>
+                <p
+                  className="truncate font-mono text-[11px]"
+                  style={{ color: "var(--ink-muted)" }}
+                >
+                  {handleLabel}
+                </p>
+              </div>
+            </Link>
 
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label="Toggle color theme"
-              className="flex h-9 w-9 items-center justify-center rounded-full border transition-colors hover:border-[var(--border-strong)]"
-              style={{
-                backgroundColor: "var(--surface)",
-                borderColor: "var(--border)",
-                color: "var(--ink-secondary)",
-              }}
+              aria-label="Toggle dark mode"
+              className="spring-press flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-high)]"
+              style={{ color: "var(--ink-secondary)" }}
             >
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
-
-            {user && (
-              <Link
-                href="/notifications"
-                aria-label="Notifications"
-                className="relative flex h-9 w-9 items-center justify-center rounded-full border transition-colors hover:border-[var(--border-strong)]"
-                style={{
-                  backgroundColor: "var(--surface)",
-                  borderColor: "var(--border)",
-                  color: "var(--ink-secondary)",
-                }}
-              >
-                <Bell className="h-4 w-4" />
-                {unreadCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold text-white">
-                    {unreadCount > 9 ? "9+" : unreadCount}
-                  </span>
-                )}
-              </Link>
-            )}
-
-            <Link
-              href="/write"
-              className="hidden items-center gap-1.5 rounded-[6px] px-4 py-2 text-sm font-medium transition-colors hover:opacity-90 sm:inline-flex"
-              style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
-            >
-              <PenLine className="h-3.5 w-3.5" />
-              Article
-            </Link>
-
-            {user ? (
-              <div className="relative" ref={menuRef}>
-                <button
-                  type="button"
-                  onClick={() => setMenuOpen((v) => !v)}
-                  className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border text-xs font-semibold transition-transform hover:scale-105"
-                  style={{
-                    borderColor: "var(--border-strong)",
-                    backgroundColor: "var(--surface-muted)",
-                    color: "var(--ink)",
-                  }}
-                  aria-label="Open account menu"
-                >
-                  {profile?.avatar_url ? (
-                    <img src={profile.avatar_url} alt={displayName} className="h-full w-full object-cover" />
-                  ) : (
-                    getInitials(displayName)
-                  )}
-                </button>
-
-                {menuOpen && (
-                  <div
-                    className="absolute right-0 mt-2 w-56 rounded-xl border p-1.5 shadow-lg"
-                    style={{
-                      backgroundColor: "var(--surface)",
-                      borderColor: "var(--border)",
-                    }}
-                  >
-                    <div className="border-b px-3 py-2" style={{ borderColor: "var(--border)" }}>
-                      <p className="truncate text-sm font-semibold" style={{ color: "var(--ink)" }}>
-                        {displayName}
-                      </p>
-                      <p className="truncate text-xs" style={{ color: "var(--ink-muted)" }}>
-                        {profile ? `@${profile.username}` : user.email}
-                      </p>
-                    </div>
-                    <div className="py-1">
-                      <Link
-                        href="/dashboard"
-                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-[var(--surface-muted)]"
-                        style={{ color: "var(--ink-secondary)" }}
-                      >
-                        <LayoutDashboard className="h-4 w-4" />
-                        Author Studio
-                      </Link>
-                      {profile && (
-                        <Link
-                          href={`/u/${profile.username}`}
-                          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-[var(--surface-muted)]"
-                          style={{ color: "var(--ink-secondary)" }}
-                        >
-                          <UserIcon className="h-4 w-4" />
-                          Public Profile
-                        </Link>
-                      )}
-                      {profile?.role === "admin" && (
-                        <Link
-                          href="/admin"
-                          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-[var(--surface-muted)]"
-                          style={{ color: "var(--accent)" }}
-                        >
-                          <Settings className="h-4 w-4" />
-                          Moderation Admin
-                        </Link>
-                      )}
-                      <Link
-                        href="/settings"
-                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-[var(--surface-muted)]"
-                        style={{ color: "var(--ink-secondary)" }}
-                      >
-                        <Settings className="h-4 w-4" />
-                        Settings
-                      </Link>
-                    </div>
-                    <div className="border-t pt-1" style={{ borderColor: "var(--border)" }}>
-                      <button
-                        type="button"
-                        onClick={handleSignOut}
-                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-500/10"
-                      >
-                        <LogOut className="h-4 w-4" />
-                        Sign out
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <Link
-                href="/login"
-                className="hidden rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors hover:bg-[var(--surface-muted)] sm:inline-flex"
-                style={{
-                  borderColor: "var(--border-strong)",
-                  color: "var(--ink)",
-                }}
-              >
-                Sign in
-              </Link>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen((v) => !v)}
-              className="flex h-9 w-9 items-center justify-center rounded-full border md:hidden"
-              style={{
-                borderColor: "var(--border)",
-                color: "var(--ink)",
-              }}
-              aria-label="Toggle mobile menu"
-            >
-              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
           </div>
-        </div>
 
-        {/* Mobile menu */}
-        {mobileOpen && (
-          <div className="border-t px-4 py-3 md:hidden" style={{ borderColor: "var(--border)", backgroundColor: "var(--bg)" }}>
-            <div className="flex flex-col gap-1">
+          {user && (
+            <div
+              className="flex items-center justify-between border-t pt-2 text-[11px]"
+              style={{ borderColor: "var(--border)" }}
+            >
               <Link
-                href="/"
-                className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-[var(--surface-muted)]"
-                style={{ color: "var(--ink)" }}
+                href="/settings"
+                className="inline-flex items-center gap-1 font-medium hover:underline"
+                style={{ color: "var(--ink-muted)" }}
               >
-                <BookOpen className="h-4 w-4" /> Feed &amp; Articles
+                <Settings className="h-3 w-3" /> Settings
               </Link>
-              <Link
-                href="/explore"
-                className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-[var(--surface-muted)]"
-                style={{ color: "var(--ink-secondary)" }}
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex items-center gap-1 font-medium text-red-600 hover:underline"
               >
-                <Users className="h-4 w-4" /> Discover People
-              </Link>
-              {user && (
-                <Link
-                  href="/notifications"
-                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-[var(--surface-muted)]"
-                  style={{ color: "var(--ink-secondary)" }}
-                >
-                  <Bell className="h-4 w-4" /> Notifications {unreadCount > 0 ? `(${unreadCount})` : ""}
-                </Link>
-              )}
-              <Link
-                href="/write"
-                className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-[var(--surface-muted)]"
-                style={{ color: "var(--accent)" }}
-              >
-                <PenLine className="h-4 w-4" /> Write Article
-              </Link>
-              <Link
-                href="/about"
-                className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-[var(--surface-muted)]"
-                style={{ color: "var(--ink-secondary)" }}
-              >
-                About
-              </Link>
-              {user ? (
-                <>
-                  <Link
-                    href="/dashboard"
-                    className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-[var(--surface-muted)]"
-                    style={{ color: "var(--ink-secondary)" }}
-                  >
-                    Author Studio
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    className="rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-500/10"
-                  >
-                    Sign out
-                  </button>
-                </>
-              ) : (
-                <Link
-                  href="/login"
-                  className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-[var(--surface-muted)]"
-                  style={{ color: "var(--ink)" }}
-                >
-                  Sign in / Create account
-                </Link>
-              )}
+                <LogOut className="h-3 w-3" /> Sign out
+              </button>
             </div>
-          </div>
-        )}
+          )}
+        </div>
+      </aside>
+
+      {/* ================================================================
+          MOBILE & TABLET TOP HEADER (Stitch Compact Sticky Bar)
+          ================================================================ */}
+      <header
+        className="glass-surface sticky top-0 z-30 flex items-center justify-between border-b px-4 py-2.5 lg:hidden"
+        style={{ borderColor: "var(--border)" }}
+      >
+        <BrandMark compact />
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => handleLanguagePick(activeLang === "hi" ? null : "hi")}
+            className="spring-press rounded-full px-2.5 py-1 text-[11px] font-semibold"
+            style={{
+              backgroundColor: "var(--accent-soft)",
+              color: "var(--accent-ink)",
+            }}
+          >
+            {activeLang ? activeLang.toUpperCase() : "EN / हिं"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Search"
+            className="spring-press flex h-9 w-9 items-center justify-center rounded-full"
+            style={{ color: "var(--ink)" }}
+          >
+            <Search className="h-[18px] w-[18px]" />
+          </button>
+
+          <Link
+            href={user ? "/notifications" : "/login"}
+            aria-label="Notifications"
+            className="spring-press relative flex h-9 w-9 items-center justify-center rounded-full"
+            style={{ color: "var(--ink)" }}
+          >
+            <Bell className="h-[18px] w-[18px]" />
+            {unreadCount > 0 && (
+              <span
+                className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full"
+                style={{ backgroundColor: "var(--accent)" }}
+              />
+            )}
+          </Link>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+            className="spring-press flex h-9 w-9 items-center justify-center rounded-full"
+            style={{ color: "var(--ink-secondary)" }}
+          >
+            {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+          </button>
+        </div>
       </header>
 
       <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
 
-      {/* Floating Responsive Mobile Dock */}
+      {/* ================================================================
+          MOBILE FLOATING DEEP-TEAL BOTTOM DOCK (Stitch MobileSocialHomeFeed)
+          ================================================================ */}
       <nav
-        aria-label="Mobile quick navigation"
-        className="glass-surface fixed bottom-3 left-1/2 z-40 flex h-16 w-[calc(100%-24px)] max-w-md -translate-x-1/2 items-center justify-around rounded-[24px] border px-2 md:hidden"
-        style={{ borderColor: "var(--border)", boxShadow: "var(--ambient-shadow)" }}
+        aria-label="Mobile navigation"
+        className="fixed bottom-4 left-4 right-4 z-40 mx-auto grid max-w-sm grid-cols-5 items-center rounded-[24px] border px-2 py-1.5 lg:hidden"
+        style={{
+          backgroundColor: theme === "dark" ? "var(--surface-high)" : "var(--accent-container)",
+          borderColor: theme === "dark" ? "var(--border)" : "rgba(143, 211, 208, 0.25)",
+          boxShadow: "0 12px 32px -6px rgba(0, 68, 66, 0.35)",
+        }}
       >
         {[
-          { href: "/", icon: BookOpen, label: "Feed" },
-          { href: "/explore", icon: Users, label: "Discover" },
-          { href: "/write", icon: PenLine, label: "Article", primary: true },
-          { href: "/notifications", icon: Bell, label: "Alerts", badge: unreadCount },
-          { href: user && profile ? `/u/${profile.username}` : "/login", icon: UserIcon, label: user ? "Profile" : "Sign in" },
+          { href: "/", icon: Home, label: "Feed", active: pathname === "/" && activeTab !== "articles" },
+          { href: "/explore", icon: Compass, label: "Discover", active: pathname === "/explore" },
+          { href: "/write", icon: PenSquare, label: "Article", active: pathname === "/write" },
+          { href: user ? "/notifications" : "/login", icon: Bell, label: "Alerts", active: pathname === "/notifications", badge: unreadCount },
+          { href: profileHref, icon: UserIcon, label: "Profile", active: pathname.startsWith("/u/") || pathname === "/login" },
         ].map((item) => {
           const Icon = item.icon;
-          const active = pathname === item.href;
+          const isDark = theme === "dark";
+          const fg = isDark
+            ? item.active
+              ? "var(--accent)"
+              : "var(--ink)"
+            : "#FFFFFF";
+          const pillBg = item.active
+            ? isDark
+              ? "rgba(142, 211, 207, 0.16)"
+              : "rgba(255, 255, 255, 0.18)"
+            : "transparent";
+
           return (
             <Link
               key={item.label}
               href={item.href}
-              className="spring-press relative flex flex-col items-center gap-0.5 px-3 py-1.5"
-              style={{ color: item.primary ? "var(--accent-on)" : active ? "var(--accent)" : "var(--ink-muted)" }}
+              aria-current={item.active ? "page" : undefined}
+              className="spring-press relative flex flex-col items-center gap-0.5 rounded-[16px] py-1.5 transition-colors"
+              style={{ backgroundColor: pillBg, color: fg }}
             >
-              {item.primary ? (
+              <Icon className="h-5 w-5" strokeWidth={item.active ? 2.4 : 1.9} />
+              <span className="text-[11px] font-medium leading-none">{item.label}</span>
+              {item.badge && item.badge > 0 ? (
                 <span
-                  className="flex h-10 w-10 items-center justify-center rounded-full"
-                  style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
-                >
-                  <Icon className="h-4 w-4" />
-                </span>
-              ) : (
-                <>
-                  <Icon className="h-5 w-5" />
-                  <span className="text-[10px] font-semibold">{item.label}</span>
-                  {item.badge ? (
-                    <span className="absolute right-2 top-1 h-2 w-2 rounded-full bg-red-600" />
-                  ) : null}
-                </>
-              )}
+                  className="absolute right-3.5 top-1 h-2 w-2 rounded-full"
+                  style={{ backgroundColor: "var(--mint)" }}
+                />
+              ) : null}
             </Link>
           );
         })}
