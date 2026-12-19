@@ -130,16 +130,6 @@ export interface AuthorSubscriber {
   created_at: string;
 }
 
-export interface NewsletterDispatch {
-  id: string;
-  post_id: string;
-  post_title: string | null;
-  subject: string;
-  recipient_count: number;
-  status: string;
-  sent_at: string;
-}
-
 export interface ReportItem {
   id: string;
   post_id: string;

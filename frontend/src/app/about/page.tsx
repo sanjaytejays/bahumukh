@@ -72,14 +72,14 @@ export default function AboutPage() {
       <div className="mt-12 flex flex-wrap gap-3">
         <Link
           href="/"
-          className="rounded-full px-6 py-2.5 text-sm font-medium text-white"
-          style={{ backgroundColor: "var(--accent)" }}
+          className="rounded-[6px] px-6 py-2.5 text-sm font-medium"
+          style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
         >
           Browse stories
         </Link>
         <Link
           href="/write"
-          className="rounded-full border px-6 py-2.5 text-sm font-medium"
+          className="rounded-[6px] border px-6 py-2.5 text-sm font-medium hover:bg-[var(--surface-muted)]"
           style={{ borderColor: "var(--border-strong)", color: "var(--ink)" }}
         >
           Write a story

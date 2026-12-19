@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Check,
   Download,
   Edit3,
   Eye,
@@ -12,12 +11,11 @@ import {
   Heart,
   Mail,
   PenLine,
-  Send,
   ShieldCheck,
   Trash2,
 } from "lucide-react";
 import { api, API_BASE_URL, ApiError } from "@/lib/api";
-import type { AuthorStats, AuthorSubscriber, NewsletterDispatch, PostSummary } from "@/lib/types";
+import type { AuthorStats, AuthorSubscriber, PostSummary } from "@/lib/types";
 import { useAuth } from "@/components/AuthProvider";
 import { PostCard } from "@/components/PostCard";
 import { formatCompactNumber, formatDate } from "@/lib/utils";
@@ -28,28 +26,24 @@ export default function DashboardPage() {
   const [posts, setPosts] = useState<PostSummary[]>([]);
   const [bookmarks, setBookmarks] = useState<PostSummary[]>([]);
   const [subscribers, setSubscribers] = useState<AuthorSubscriber[]>([]);
-  const [dispatches, setDispatches] = useState<NewsletterDispatch[]>([]);
   const [stats, setStats] = useState<AuthorStats | null>(null);
   const [loading, setLoading] = useState(true);
-  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadData = async (token: string) => {
     setLoading(true);
     setError(null);
     try {
-      const [myPosts, myBookmarks, myStats, mySubs, myDispatches] = await Promise.all([
+      const [myPosts, myBookmarks, myStats, mySubs] = await Promise.all([
         api.listMyPosts(token),
         api.listMyBookmarks(token),
         api.getMyStats(token),
         api.listMySubscribers(token),
-        api.listMyDispatches(token),
       ]);
       setPosts(myPosts);
       setBookmarks(myBookmarks);
       setStats(myStats);
       setSubscribers(mySubs);
-      setDispatches(myDispatches);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not load studio data.");
     } finally {
@@ -74,21 +68,6 @@ export default function DashboardPage() {
       await loadData(accessToken);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not update status.");
-    }
-  };
-
-  const handleDispatch = async (post: PostSummary) => {
-    if (!accessToken) return;
-    if (!window.confirm(`Send "${post.title}" as a newsletter dispatch to your ${subscribers.length} subscribers?`)) {
-      return;
-    }
-    try {
-      const d = await api.dispatchPostNewsletter(post.id, accessToken);
-      setNotice(`Newsletter dispatch logged for ${d.recipient_count} subscriber(s).`);
-      setTimeout(() => setNotice(null), 4000);
-      await loadData(accessToken);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not send dispatch.");
     }
   };
 
@@ -213,14 +192,8 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {notice && (
-        <div className="mt-6 flex items-center gap-2 rounded-xl border border-emerald-400/50 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
-          <Check className="h-4 w-4" /> {notice}
-        </div>
-      )}
-
       {error && (
-        <div className="mt-6 rounded-xl border border-red-300 bg-red-500/10 px-4 py-3 text-sm text-red-700">
+        <div className="mt-6 rounded-[10px] border border-red-300 bg-red-500/10 px-4 py-3 text-sm text-red-700">
           {error}
         </div>
       )}
@@ -273,11 +246,11 @@ export default function DashboardPage() {
             </div>
 
             {subscribers.length === 0 ? (
-              <div className="rounded-2xl border p-12 text-center text-sm" style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)", color: "var(--ink-muted)" }}>
-                No subscribers yet. Readers can subscribe directly on any of your public stories or your <code className="font-mono">/u/username</code> profile.
+              <div className="rounded-[10px] border p-12 text-center text-sm" style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)", color: "var(--ink-muted)" }}>
+                No subscribers yet. Readers can join your list on any public story or your <code className="font-mono">/u/username</code> profile.
               </div>
             ) : (
-              <div className="divide-y rounded-2xl border" style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}>
+              <div className="divide-y rounded-[10px] border" style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}>
                 {subscribers.map((sub) => (
                   <div key={sub.id} className="flex items-center justify-between gap-4 px-5 py-3.5">
                     <div>
@@ -296,24 +269,6 @@ export default function DashboardPage() {
                     </button>
                   </div>
                 ))}
-              </div>
-            )}
-
-            {dispatches.length > 0 && (
-              <div>
-                <h3 className="font-editorial mb-3 text-xl font-medium" style={{ color: "var(--ink)" }}>
-                  Recent Newsletter Dispatches
-                </h3>
-                <div className="divide-y rounded-2xl border" style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}>
-                  {dispatches.map((d) => (
-                    <div key={d.id} className="flex items-center justify-between gap-4 px-5 py-3.5 text-sm">
-                      <span className="font-medium" style={{ color: "var(--ink)" }}>{d.subject}</span>
-                      <span className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                        {d.recipient_count} recipients · {formatDate(d.sent_at)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
               </div>
             )}
           </div>
@@ -386,20 +341,10 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
-                  {post.status === "published" && !post.is_anonymous && (
-                    <button
-                      type="button"
-                      onClick={() => handleDispatch(post)}
-                      className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium hover:bg-[var(--surface-muted)]"
-                      style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
-                    >
-                      <Send className="h-3 w-3" /> Send Newsletter
-                    </button>
-                  )}
                   <button
                     type="button"
                     onClick={() => handleToggleStatus(post)}
-                    className="rounded-full border px-3 py-1.5 text-xs font-medium hover:bg-[var(--surface-muted)]"
+                    className="rounded-[6px] border px-3 py-1.5 text-xs font-medium hover:bg-[var(--surface-muted)]"
                     style={{ borderColor: "var(--border-strong)", color: "var(--ink-secondary)" }}
                   >
                     {post.status === "published" ? "Unpublish" : "Publish"}

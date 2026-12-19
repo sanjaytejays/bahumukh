@@ -111,9 +111,9 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
               <div>
                 <p className="flex items-center gap-1.5 text-sm font-medium leading-tight" style={{ color: "var(--ink)" }}>
                   {post.author.display_name}
-                  {post.verified_role_badge && (
+                  {isAnon && (
                     <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: "var(--teal-soft)", color: "var(--teal-ink)" }}>
-                      {post.verified_role_badge}
+                      Pseudonymous
                     </span>
                   )}
                 </p>

@@ -142,7 +142,7 @@ export function HomeFeed() {
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed" style={{ color: "var(--ink-muted)" }}>
               Write in English, Hindi, Kannada, Tamil, Marathi, or Bengali. Publish under your name or a
-              verified pseudonym, own your newsletter subscribers, and attach a 2-minute voice note.
+              pseudonym, build an exportable reader list, and attach a 2-minute voice note.
             </p>
           </div>
 

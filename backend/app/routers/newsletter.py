@@ -7,7 +7,6 @@ from app import store
 from app.dependencies import AuthenticatedUser, get_current_user
 from app.schemas import (
     AuthorSubscriberResponse,
-    NewsletterDispatchResponse,
     NewsletterSubscribeRequest,
     NewsletterSubscribeResponse,
 )
@@ -58,8 +57,3 @@ def export_my_subscribers(user: AuthenticatedUser = Depends(get_current_user)):
         media_type="text/csv",
         headers={"Content-Disposition": 'attachment; filename="bahumukh-subscribers.csv"'},
     )
-
-
-@router.get("/newsletter/me/dispatches", response_model=list[NewsletterDispatchResponse])
-def list_my_dispatches(user: AuthenticatedUser = Depends(get_current_user)):
-    return store.list_my_dispatches(user)

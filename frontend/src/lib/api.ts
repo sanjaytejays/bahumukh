@@ -7,7 +7,6 @@ import type {
   HealthStatus,
   LanguageCode,
   ModerationStatus,
-  NewsletterDispatch,
   PostDetail,
   PostInput,
   PostListResponse,
@@ -165,12 +164,6 @@ export const api = {
       token,
     }),
 
-  dispatchPostNewsletter: (id: string, token: string) =>
-    request<NewsletterDispatch>(`/api/posts/${encodeURIComponent(id)}/dispatch`, {
-      method: "POST",
-      token,
-    }),
-
   listMyPosts: (token: string) => request<PostSummary[]>("/api/posts/me/all", { token }),
 
   listMyBookmarks: (token: string) => request<PostSummary[]>("/api/posts/me/bookmarks", { token }),
@@ -239,9 +232,6 @@ export const api = {
       method: "DELETE",
       token,
     }),
-
-  listMyDispatches: (token: string) =>
-    request<NewsletterDispatch[]>("/api/newsletter/me/dispatches", { token }),
 
   uploadImage: (file: File, token: string) => {
     const form = new FormData();

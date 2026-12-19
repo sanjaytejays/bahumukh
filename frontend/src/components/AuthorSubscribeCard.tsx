@@ -50,7 +50,7 @@ export function AuthorSubscribeCard({ username, displayName }: AuthorSubscribeCa
             Subscribe to {displayName}
           </h3>
           <p className="mt-1 text-sm" style={{ color: "var(--ink-muted)" }}>
-            Receive every new story directly as an email newsletter — writers own their list, exportable anytime.
+            Join {displayName}&apos;s reader mailing list — writers own their list and can export it as CSV anytime.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-2 sm:flex-row">

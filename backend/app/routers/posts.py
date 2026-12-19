@@ -5,7 +5,6 @@ from app import store
 from app.dependencies import AuthenticatedUser, get_current_user, get_optional_user
 from app.schemas import (
     LanguageCode,
-    NewsletterDispatchResponse,
     PostCreate,
     PostDetail,
     PostListResponse,
@@ -130,11 +129,3 @@ def report_post(
     user: Optional[AuthenticatedUser] = Depends(get_optional_user),
 ):
     return store.report_post(post_id, payload, reporter_id=user.id if user else None)
-
-
-@router.post("/{post_id}/dispatch", response_model=NewsletterDispatchResponse, status_code=status.HTTP_201_CREATED)
-def dispatch_post_newsletter(
-    post_id: str,
-    user: AuthenticatedUser = Depends(get_current_user),
-):
-    return store.dispatch_post_newsletter(post_id, user)

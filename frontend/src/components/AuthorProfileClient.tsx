@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Eye, FileText, Globe, Heart, Mail, ShieldCheck } from "lucide-react";
+import { Eye, FileText, Globe, Heart, Mail } from "lucide-react";
 import { api } from "@/lib/api";
 import type { PostSummary, Profile } from "@/lib/types";
 import { PostCard } from "@/components/PostCard";
@@ -77,17 +77,9 @@ export function AuthorProfileClient({ username }: { username: string }) {
 
         <div className="flex-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-editorial text-4xl font-medium" style={{ color: "var(--ink)" }}>
+            <h1 className="font-editorial text-4xl font-bold" style={{ color: "var(--ink)" }}>
               {profile.display_name}
             </h1>
-            {profile.verified_role_badge && (
-              <span
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent-ink)" }}
-              >
-                <ShieldCheck className="h-3.5 w-3.5" /> {profile.verified_role_badge}
-              </span>
-            )}
           </div>
           <p className="text-sm" style={{ color: "var(--ink-muted)" }}>
             @{profile.username}

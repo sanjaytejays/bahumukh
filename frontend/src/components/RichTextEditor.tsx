@@ -38,7 +38,7 @@ import {
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import type { Category, LanguageCode, PostDetail, PostInput, PostStatus } from "@/lib/types";
-import { LANGUAGES, VERIFIED_ROLE_BADGES } from "@/lib/languages";
+import { LANGUAGES } from "@/lib/languages";
 import { estimateReadingTime } from "@/lib/utils";
 import { useAuth } from "./AuthProvider";
 import { RichContentRenderer } from "./RichContentRenderer";
@@ -54,9 +54,14 @@ interface RichTextEditorProps {
   saving: boolean;
 }
 
-function countHtmlImages(html: string): number {
-  const matches = html.match(/<img\b[^>]*>/gi);
-  return matches ? matches.length : 0;
+function extractHtmlImageUrls(html: string): string[] {
+  const urls: string[] = [];
+  const regex = /<img\b[^>]*\bsrc=["']([^"']+)["']/gi;
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(html || "")) !== null) {
+    if (match[1]) urls.push(match[1].trim());
+  }
+  return urls;
 }
 
 export function RichTextEditor({ initialPost, onSave, saving }: RichTextEditorProps) {
@@ -82,9 +87,6 @@ export function RichTextEditor({ initialPost, onSave, saving }: RichTextEditorPr
   // Anonymous / Pseudonymous
   const [isAnonymous, setIsAnonymous] = useState(initialPost?.is_anonymous ?? false);
   const [pseudonym, setPseudonym] = useState(initialPost?.pseudonym ?? "");
-  const [verifiedRoleBadge, setVerifiedRoleBadge] = useState(
-    initialPost?.verified_role_badge ?? profile?.verified_role_badge ?? ""
-  );
 
   // Audio companion
   const [audioUrl, setAudioUrl] = useState(initialPost?.audio_url ?? "");
@@ -195,7 +197,6 @@ export function RichTextEditor({ initialPost, onSave, saving }: RichTextEditorPr
         if (Array.isArray(saved.photoUrls)) setPhotoUrls(saved.photoUrls.slice(0, MAX_PHOTOS));
         if (typeof saved.isAnonymous === "boolean") setIsAnonymous(saved.isAnonymous);
         if (saved.pseudonym) setPseudonym(saved.pseudonym);
-        if (saved.verifiedRoleBadge) setVerifiedRoleBadge(saved.verifiedRoleBadge);
         if (saved.audioUrl) setAudioUrl(saved.audioUrl);
         if (saved.audioDuration) setAudioDuration(saved.audioDuration);
         if (saved.sponsorName || saved.sponsorUrl) {
@@ -235,7 +236,7 @@ export function RichTextEditor({ initialPost, onSave, saving }: RichTextEditorPr
         is_featured: isFeatured,
         is_anonymous: isAnonymous,
         pseudonym: isAnonymous ? pseudonym.trim() || "Anonymous Contributor" : null,
-        verified_role_badge: verifiedRoleBadge.trim() || null,
+        verified_role_badge: null,
         audio_url: audioUrl.trim() || null,
         audio_duration_seconds: audioDuration,
         sponsor_name: sponsorEnabled ? sponsorName.trim() || null : null,
@@ -249,7 +250,7 @@ export function RichTextEditor({ initialPost, onSave, saving }: RichTextEditorPr
       audioDuration, audioUrl, categorySlug, content, excerpt, isAnonymous,
       isFeatured, language, photoUrls, pseudonym, sponsorCtaLabel,
       sponsorDescription, sponsorEnabled, sponsorImageUrl, sponsorName,
-      sponsorUrl, tagsInput, title, verifiedRoleBadge,
+      sponsorUrl, tagsInput, title,
     ]
   );
 
@@ -263,7 +264,7 @@ export function RichTextEditor({ initialPost, onSave, saving }: RichTextEditorPr
           draftStorageKey,
           JSON.stringify({
             title, excerpt, content, language, categorySlug, tagsInput,
-            photoUrls, isAnonymous, pseudonym, verifiedRoleBadge,
+            photoUrls, isAnonymous, pseudonym,
             audioUrl, audioDuration,
             sponsorName: sponsorEnabled ? sponsorName : "",
             sponsorDescription: sponsorEnabled ? sponsorDescription : "",
@@ -298,14 +299,15 @@ export function RichTextEditor({ initialPost, onSave, saving }: RichTextEditorPr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     title, excerpt, content, language, categorySlug, tagsInput, photoUrls,
-    isAnonymous, pseudonym, verifiedRoleBadge, audioUrl, audioDuration,
+    isAnonymous, pseudonym, audioUrl, audioDuration,
     sponsorEnabled, sponsorName, sponsorDescription, sponsorUrl,
     sponsorImageUrl, sponsorCtaLabel,
   ]);
 
-  // Photo counting
-  const inlineImageCount = countHtmlImages(content);
-  const usedPhotoSlots = Math.max(photoUrls.length, inlineImageCount);
+  // Combined unique photo counting (strictly max 4 across gallery + inline images)
+  const inlineImageUrls = extractHtmlImageUrls(content);
+  const inlineImageCount = inlineImageUrls.length;
+  const usedPhotoSlots = new Set([...photoUrls, ...inlineImageUrls]).size;
 
   const handleUploadGalleryPhoto = async (file: File) => {
     if (photoUrls.length >= MAX_PHOTOS) {
@@ -487,8 +489,8 @@ export function RichTextEditor({ initialPost, onSave, saving }: RichTextEditorPr
       setError("Write at least a sentence before saving.");
       return;
     }
-    if (photoUrls.length > MAX_PHOTOS || inlineImageCount > MAX_PHOTOS) {
-      setError(`Maximum ${MAX_PHOTOS} photos allowed per post.`);
+    if (usedPhotoSlots > MAX_PHOTOS) {
+      setError(`Maximum ${MAX_PHOTOS} unique photos allowed per post.`);
       return;
     }
     try {
@@ -633,12 +635,12 @@ export function RichTextEditor({ initialPost, onSave, saving }: RichTextEditorPr
             <span className="font-semibold" style={{ color: "var(--ink)" }}>
               {isAnonymous ? pseudonym.trim() || "Anonymous Contributor" : profile?.display_name || "You"}
             </span>
-            {verifiedRoleBadge && (
+            {isAnonymous && (
               <span
-                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent-ink)" }}
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                style={{ backgroundColor: "var(--teal-soft)", color: "var(--teal-ink)" }}
               >
-                <ShieldCheck className="h-3 w-3" /> {verifiedRoleBadge}
+                <ShieldCheck className="h-3 w-3" /> Pseudonymous
               </span>
             )}
             <span>· {readMins} min read</span>
@@ -891,22 +893,11 @@ export function RichTextEditor({ initialPost, onSave, saving }: RichTextEditorPr
                     type="text"
                     value={pseudonym}
                     onChange={(e) => setPseudonym(e.target.value)}
-                    placeholder="Pseudonym (e.g. Staff Engineer @ Series B)"
+                    placeholder="Pseudonym (e.g. Nightshift Resident)"
                     maxLength={48}
-                    className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+                    className="w-full rounded-[6px] border px-3 py-2 text-sm outline-none"
                     style={{ backgroundColor: "var(--bg)", borderColor: "var(--border)", color: "var(--ink)" }}
                   />
-                  <select
-                    value={verifiedRoleBadge}
-                    onChange={(e) => setVerifiedRoleBadge(e.target.value)}
-                    className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
-                    style={{ backgroundColor: "var(--bg)", borderColor: "var(--border)", color: "var(--ink)" }}
-                  >
-                    <option value="">No role badge</option>
-                    {VERIFIED_ROLE_BADGES.map((b) => (
-                      <option key={b} value={b}>{b}</option>
-                    ))}
-                  </select>
                 </div>
               )}
             </div>

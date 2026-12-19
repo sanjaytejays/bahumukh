@@ -198,13 +198,13 @@ export function PostReaderClient({ slug }: { slug: string }) {
               <div>
                 <p className="flex flex-wrap items-center gap-2 text-sm font-semibold" style={{ color: "var(--ink)" }}>
                   <span>{post.author.display_name}</span>
-                  {(post.verified_role_badge || post.author.verified_role_badge) && (
+                  {isAnon && (
                     <span
                       className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
                       style={{ backgroundColor: "var(--teal-soft)", color: "var(--teal-ink)" }}
                     >
                       <ShieldCheck className="h-3 w-3" />
-                      {post.verified_role_badge || post.author.verified_role_badge}
+                      Pseudonymous
                     </span>
                   )}
                 </p>

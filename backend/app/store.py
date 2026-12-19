@@ -18,7 +18,6 @@ from app.schemas import (
     CommentCreate,
     CommentResponse,
     LanguageCode,
-    NewsletterDispatchResponse,
     NewsletterSubscribeResponse,
     PostCreate,
     PostDetail,
@@ -60,17 +59,16 @@ def _parse_dt(value: Optional[str]) -> datetime:
 def _masked_author(row: dict) -> AuthorSummary:
     """Return a privacy-preserving anonymous author card so real identity never leaks."""
     pseudonym = (row.get("pseudonym") or "").strip() or "Anonymous Contributor"
-    badge = (row.get("verified_role_badge") or "").strip() or None
     return AuthorSummary(
         id="anonymous",
         username="anonymous",
         display_name=pseudonym,
-        bio="Verified contributor writing pseudonymously on Bahumukh to share candid long-form insights.",
+        bio="Contributor writing pseudonymously on Bahumukh.",
         avatar_url=None,
         website_url=None,
         is_anonymous=True,
-        is_verified=bool(badge),
-        verified_role_badge=badge,
+        is_verified=False,
+        verified_role_badge=None,
     )
 
 
@@ -1074,53 +1072,6 @@ def list_my_subscribers(user: AuthenticatedUser) -> list[AuthorSubscriberRespons
 def delete_my_subscriber(subscriber_id: str, user: AuthenticatedUser) -> None:
     client = _require_supabase()
     client.table("author_subscribers").delete().eq("id", subscriber_id).eq("author_id", user.id).execute()
-
-
-def dispatch_post_newsletter(post_id: str, user: AuthenticatedUser) -> NewsletterDispatchResponse:
-    client = _require_supabase()
-    post_resp = client.table("posts").select("id,author_id,title,status").eq("id", post_id).limit(1).execute()
-    if not post_resp.data:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found.")
-    post = post_resp.data[0]
-    if post["author_id"] != user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You can only dispatch your own posts.")
-    if post["status"] != "published":
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Publish this post before sending as a newsletter.")
-
-    subs = client.table("author_subscribers").select("id", count="exact").eq("author_id", user.id).eq("status", "active").execute()
-    recipient_count = subs.count or 0
-    inserted = client.table("newsletter_dispatches").insert({
-        "post_id": post_id,
-        "author_id": user.id,
-        "subject": post["title"],
-        "recipient_count": recipient_count,
-        "status": "sent",
-    }).execute()
-    row = inserted.data[0]
-    return NewsletterDispatchResponse(
-        id=row["id"], post_id=row["post_id"], post_title=post["title"],
-        subject=row["subject"], recipient_count=row["recipient_count"],
-        status=row["status"], sent_at=_parse_dt(row["sent_at"]),
-    )
-
-
-def list_my_dispatches(user: AuthenticatedUser) -> list[NewsletterDispatchResponse]:
-    client = _require_supabase()
-    resp = (
-        client.table("newsletter_dispatches")
-        .select("id,post_id,subject,recipient_count,status,sent_at")
-        .eq("author_id", user.id)
-        .order("sent_at", desc=True)
-        .execute()
-    )
-    return [
-        NewsletterDispatchResponse(
-            id=r["id"], post_id=r["post_id"], post_title=r["subject"],
-            subject=r["subject"], recipient_count=r["recipient_count"],
-            status=r["status"], sent_at=_parse_dt(r["sent_at"]),
-        )
-        for r in (resp.data or [])
-    ]
 
 
 # ---------------------------------------------------------------------------

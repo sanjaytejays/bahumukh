@@ -264,16 +264,6 @@ class AuthorSubscriberResponse(BaseModel):
     created_at: datetime
 
 
-class NewsletterDispatchResponse(BaseModel):
-    id: str
-    post_id: str
-    post_title: Optional[str] = None
-    subject: str
-    recipient_count: int
-    status: str
-    sent_at: datetime
-
-
 class ReportCreate(BaseModel):
     reason: ReportReason
     details: str = Field(default="", max_length=1000)

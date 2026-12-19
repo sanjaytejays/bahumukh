@@ -65,6 +65,20 @@ def test_photo_limit_enforcement():
     assert ok is False
     assert "4" in (err or "")
 
+    # Combined union cap: 3 gallery photos + 2 distinct inline photos = 5 -> rejected!
+    mixed_ok, _ = validate_photo_limit(
+        ["https://example.com/1.jpg", "https://example.com/2.jpg", "https://example.com/3.jpg"],
+        '<img src="https://example.com/1.jpg"><img src="https://example.com/4.jpg">',
+    )
+    assert mixed_ok is True
+
+    mixed_too_many, err = validate_photo_limit(
+        ["https://example.com/1.jpg", "https://example.com/2.jpg", "https://example.com/3.jpg"],
+        '<img src="https://example.com/4.jpg"><img src="https://example.com/5.jpg">',
+    )
+    assert mixed_too_many is False
+    assert "4" in (err or "")
+
 
 def test_post_create_rejects_more_than_4_photos():
     resp = client.post(

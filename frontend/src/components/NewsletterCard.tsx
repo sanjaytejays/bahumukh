@@ -43,7 +43,7 @@ export function NewsletterCard() {
         The Sunday Dispatch
       </h3>
       <p className="mt-1.5 text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-        Regional essays, candid post-mortems, and weekend fiction — delivered once a week.
+        Join the Bahumukh mailing list for updates on new regional essays, post-mortems, and weekend fiction.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-2.5">

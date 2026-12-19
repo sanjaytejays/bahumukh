@@ -9,17 +9,6 @@ export const LANGUAGES: Array<{ code: LanguageCode; label: string; native: strin
   { code: "bn", label: "Bengali", native: "বাংলা" },
 ];
 
-export const VERIFIED_ROLE_BADGES = [
-  "Verified Engineer",
-  "Verified Founder",
-  "Verified Doctor",
-  "Verified Product Manager",
-  "Verified Civil Services Aspirant",
-  "Verified Researcher",
-  "Verified Finance Professional",
-  "Verified Employee",
-];
-
 export function getLanguageLabel(code: string | undefined | null): string {
   const match = LANGUAGES.find((l) => l.code === code);
   return match ? `${match.native}` : "English";
