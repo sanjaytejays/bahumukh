@@ -96,7 +96,7 @@ create table if not exists public.newsletter_subscribers (
 );
 
 -- ----------------------------------------------------------------------------
--- 2. Indexes
+-- 2. Indexes (including foreign keys & RLS columns)
 -- ----------------------------------------------------------------------------
 
 create index if not exists idx_posts_author_id on public.posts(author_id);
@@ -105,17 +105,20 @@ create index if not exists idx_posts_status_published_at on public.posts(status,
 create index if not exists idx_posts_featured on public.posts(is_featured) where status = 'published';
 create index if not exists idx_posts_search_vector on public.posts using gin(search_vector);
 create index if not exists idx_comments_post_id_created_at on public.comments(post_id, created_at asc);
+create index if not exists idx_comments_author_id on public.comments(author_id);
 create index if not exists idx_comments_parent_id on public.comments(parent_id);
+create index if not exists idx_post_likes_user_id on public.post_likes(user_id);
 create index if not exists idx_bookmarks_user_id on public.bookmarks(user_id, created_at desc);
 create index if not exists idx_post_tags_tag_id on public.post_tags(tag_id);
 
 -- ----------------------------------------------------------------------------
--- 3. Functions & Triggers
+-- 3. Functions & Triggers (immutable empty search_path)
 -- ----------------------------------------------------------------------------
 
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new.updated_at = now();
@@ -142,6 +145,7 @@ create trigger trg_comments_updated_at
 create or replace function public.update_post_search_vector()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new.search_vector :=
@@ -162,7 +166,7 @@ create or replace function public.sync_post_likes_count()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 begin
   if (tg_op = 'INSERT') then
@@ -186,7 +190,7 @@ create or replace function public.sync_post_comments_count()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 begin
   if (tg_op = 'INSERT') then
@@ -210,7 +214,7 @@ create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   base_username text;
@@ -260,7 +264,7 @@ create or replace function public.increment_post_views(p_post_id uuid)
 returns integer
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   updated_views integer;
@@ -273,8 +277,12 @@ begin
 end;
 $$;
 
+revoke execute on function public.sync_post_likes_count() from public, anon, authenticated;
+revoke execute on function public.sync_post_comments_count() from public, anon, authenticated;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
 -- ----------------------------------------------------------------------------
--- 4. Row Level Security (RLS)
+-- 4. Row Level Security (RLS) — wrapped (select auth.uid()) for performance
 -- ----------------------------------------------------------------------------
 
 alter table public.profiles enable row level security;
@@ -296,13 +304,15 @@ create policy "Profiles are publicly viewable"
 drop policy if exists "Users can insert their own profile" on public.profiles;
 create policy "Users can insert their own profile"
   on public.profiles for insert
-  with check (auth.uid() = id);
+  to authenticated
+  with check ((select auth.uid()) = id);
 
 drop policy if exists "Users can update their own profile" on public.profiles;
 create policy "Users can update their own profile"
   on public.profiles for update
-  using (auth.uid() = id)
-  with check (auth.uid() = id);
+  to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
 
 -- categories & tags (public read)
 drop policy if exists "Categories are publicly viewable" on public.categories;
@@ -319,48 +329,57 @@ create policy "Tags are publicly viewable"
 drop policy if exists "Published posts are publicly viewable" on public.posts;
 create policy "Published posts are publicly viewable"
   on public.posts for select
-  using (status = 'published' or auth.uid() = author_id);
+  using (status = 'published' or (select auth.uid()) = author_id);
 
 drop policy if exists "Authors can create their own posts" on public.posts;
 create policy "Authors can create their own posts"
   on public.posts for insert
-  with check (auth.uid() = author_id);
+  to authenticated
+  with check ((select auth.uid()) = author_id);
 
 drop policy if exists "Authors can update their own posts" on public.posts;
 create policy "Authors can update their own posts"
   on public.posts for update
-  using (auth.uid() = author_id)
-  with check (auth.uid() = author_id);
+  to authenticated
+  using ((select auth.uid()) = author_id)
+  with check ((select auth.uid()) = author_id);
 
 drop policy if exists "Authors can delete their own posts" on public.posts;
 create policy "Authors can delete their own posts"
   on public.posts for delete
-  using (auth.uid() = author_id);
+  to authenticated
+  using ((select auth.uid()) = author_id);
 
--- post_tags
+-- post_tags (split write policies to avoid overlapping SELECT policy)
 drop policy if exists "Post tags are viewable for accessible posts" on public.post_tags;
 create policy "Post tags are viewable for accessible posts"
   on public.post_tags for select
   using (
     exists (
       select 1 from public.posts p
-      where p.id = post_id and (p.status = 'published' or p.author_id = auth.uid())
+      where p.id = post_id and (p.status = 'published' or p.author_id = (select auth.uid()))
     )
   );
 
-drop policy if exists "Authors can manage tags on own posts" on public.post_tags;
-create policy "Authors can manage tags on own posts"
-  on public.post_tags for all
-  using (
-    exists (
-      select 1 from public.posts p
-      where p.id = post_id and p.author_id = auth.uid()
-    )
-  )
+drop policy if exists "Authors can add tags to own posts" on public.post_tags;
+create policy "Authors can add tags to own posts"
+  on public.post_tags for insert
+  to authenticated
   with check (
     exists (
       select 1 from public.posts p
-      where p.id = post_id and p.author_id = auth.uid()
+      where p.id = post_id and p.author_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "Authors can remove tags from own posts" on public.post_tags;
+create policy "Authors can remove tags from own posts"
+  on public.post_tags for delete
+  to authenticated
+  using (
+    exists (
+      select 1 from public.posts p
+      where p.id = post_id and p.author_id = (select auth.uid())
     )
   );
 
@@ -371,15 +390,16 @@ create policy "Comments on published posts are viewable"
   using (
     exists (
       select 1 from public.posts p
-      where p.id = post_id and (p.status = 'published' or p.author_id = auth.uid())
+      where p.id = post_id and (p.status = 'published' or p.author_id = (select auth.uid()))
     )
   );
 
 drop policy if exists "Authenticated users can comment on published posts" on public.comments;
 create policy "Authenticated users can comment on published posts"
   on public.comments for insert
+  to authenticated
   with check (
-    auth.uid() = author_id
+    (select auth.uid()) = author_id
     and exists (
       select 1 from public.posts p
       where p.id = post_id and p.status = 'published'
@@ -389,51 +409,60 @@ create policy "Authenticated users can comment on published posts"
 drop policy if exists "Users can update their own comments" on public.comments;
 create policy "Users can update their own comments"
   on public.comments for update
-  using (auth.uid() = author_id)
-  with check (auth.uid() = author_id);
+  to authenticated
+  using ((select auth.uid()) = author_id)
+  with check ((select auth.uid()) = author_id);
 
 drop policy if exists "Users can delete their own comments" on public.comments;
 create policy "Users can delete their own comments"
   on public.comments for delete
-  using (auth.uid() = author_id);
+  to authenticated
+  using ((select auth.uid()) = author_id);
 
 -- post_likes
 drop policy if exists "Users can view post likes" on public.post_likes;
 create policy "Users can view post likes"
   on public.post_likes for select
-  using (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id);
 
 drop policy if exists "Users can like posts" on public.post_likes;
 create policy "Users can like posts"
   on public.post_likes for insert
-  with check (auth.uid() = user_id);
+  to authenticated
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "Users can unlike posts" on public.post_likes;
 create policy "Users can unlike posts"
   on public.post_likes for delete
-  using (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id);
 
 -- bookmarks
 drop policy if exists "Users can view their own bookmarks" on public.bookmarks;
 create policy "Users can view their own bookmarks"
   on public.bookmarks for select
-  using (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id);
 
 drop policy if exists "Users can create their own bookmarks" on public.bookmarks;
 create policy "Users can create their own bookmarks"
   on public.bookmarks for insert
-  with check (auth.uid() = user_id);
+  to authenticated
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "Users can delete their own bookmarks" on public.bookmarks;
 create policy "Users can delete their own bookmarks"
   on public.bookmarks for delete
-  using (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id);
 
--- newsletter_subscribers (insert only for public; service_role reads)
+-- newsletter_subscribers (validated insert only; service_role reads)
 drop policy if exists "Anyone can subscribe to the newsletter" on public.newsletter_subscribers;
 create policy "Anyone can subscribe to the newsletter"
   on public.newsletter_subscribers for insert
-  with check (true);
+  to anon, authenticated
+  with check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
 -- ----------------------------------------------------------------------------
 -- 5. Storage Bucket for Cover & Inline Images
@@ -454,7 +483,7 @@ create policy "Authenticated users can upload to own folder"
   to authenticated
   with check (
     bucket_id = 'blog-media'
-    and (storage.foldername(name))[1] = auth.uid()::text
+    and (storage.foldername(name))[1] = (select auth.uid())::text
   );
 
 drop policy if exists "Users can delete own uploaded media" on storage.objects;
@@ -463,7 +492,7 @@ create policy "Users can delete own uploaded media"
   to authenticated
   using (
     bucket_id = 'blog-media'
-    and (storage.foldername(name))[1] = auth.uid()::text
+    and (storage.foldername(name))[1] = (select auth.uid())::text
   );
 
 -- ----------------------------------------------------------------------------
