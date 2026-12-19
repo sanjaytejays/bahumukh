@@ -50,12 +50,12 @@ export function FollowButton({
       type="button"
       disabled={busy}
       onClick={handleClick}
-      className={`inline-flex items-center gap-1.5 rounded-[6px] font-medium transition-colors disabled:opacity-50 ${
-        compact ? "px-3 py-1 text-xs" : "px-4 py-2 text-sm"
+      className={`spring-press inline-flex items-center gap-1.5 rounded-full font-semibold disabled:opacity-50 ${
+        compact ? "px-3.5 py-1 text-xs" : "px-5 py-2 text-sm"
       }`}
       style={{
-        backgroundColor: following ? "var(--surface-muted)" : "var(--teal)",
-        color: following ? "var(--ink)" : "var(--teal-on)",
+        backgroundColor: following ? "var(--surface-muted)" : "var(--accent)",
+        color: following ? "var(--ink)" : "var(--accent-on)",
         border: following ? "1px solid var(--border-strong)" : "1px solid transparent",
       }}
     >

@@ -131,7 +131,7 @@ export function HomeFeed() {
   };
 
   return (
-    <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-8">
+    <div className="mx-auto max-w-[1320px] px-4 pb-28 pt-6 sm:px-6 md:pb-12">
       {/* 6-Hour Ephemeral Moments Strip */}
       <MomentsBar />
 

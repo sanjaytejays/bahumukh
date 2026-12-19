@@ -17,11 +17,12 @@ function formatClock(sec: number): string {
 }
 
 const SPEEDS = [1, 1.25, 1.5, 2];
+const BAR_HEIGHTS = [0.35, 0.72, 0.5, 0.95, 0.6, 0.85, 0.42, 0.9, 0.55, 0.76, 0.4, 0.88, 0.52, 0.68];
 
 export function AudioCompanionPlayer({
   src,
   durationSeconds,
-  label = "Audio Companion · 2-minute voice note summary",
+  label = "Audio Companion · 2-min voice note",
 }: AudioCompanionPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -71,9 +72,11 @@ export function AudioCompanionPlayer({
     if (audioRef.current) audioRef.current.playbackRate = SPEEDS[next];
   };
 
+  const progress = duration > 0 ? current / duration : 0;
+
   return (
     <div
-      className="folio-frame-teal flex items-center gap-4 rounded-[10px] p-4 sm:p-5"
+      className="folio-frame-teal flex items-center gap-4 rounded-[16px] p-4 sm:p-5"
       style={{ backgroundColor: "var(--surface)" }}
     >
       <audio ref={audioRef} src={src} preload="metadata" />
@@ -82,16 +85,35 @@ export function AudioCompanionPlayer({
         type="button"
         onClick={togglePlay}
         aria-label={playing ? "Pause voice note" : "Play voice note"}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform hover:scale-105"
-        style={{ backgroundColor: "var(--teal)", color: "var(--teal-on)" }}
+        className="spring-press flex h-12 w-12 shrink-0 items-center justify-center rounded-full"
+        style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
       >
         {playing ? <Pause className="h-4 w-4 fill-current" /> : <Play className="ml-0.5 h-4 w-4 fill-current" />}
       </button>
 
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: "var(--teal-ink)" }}>
-          <Headphones className="h-3.5 w-3.5" style={{ color: "var(--teal)" }} />
-          <span className="truncate">{label}</span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold" style={{ color: "var(--accent)" }}>
+            <Headphones className="h-3.5 w-3.5" />
+            <span className="truncate">{label}</span>
+          </span>
+          {/* Live animated waveform */}
+          <div className="hidden h-5 items-end gap-[3px] sm:flex" aria-hidden="true">
+            {BAR_HEIGHTS.map((h, i) => {
+              const active = i / BAR_HEIGHTS.length <= progress;
+              return (
+                <span
+                  key={i}
+                  className={`wave-bar w-[3px] rounded-full transition-colors ${playing ? "wave-bar-playing" : ""}`}
+                  style={{
+                    height: `${Math.round(h * 18)}px`,
+                    animationDelay: `${i * 55}ms`,
+                    backgroundColor: active || playing ? "var(--accent)" : "var(--border)",
+                  }}
+                />
+              );
+            })}
+          </div>
         </div>
 
         <div className="mt-2 flex items-center gap-2.5">
@@ -106,7 +128,7 @@ export function AudioCompanionPlayer({
             value={Math.min(current, Math.max(duration, 1))}
             onChange={handleSeek}
             className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full"
-            style={{ backgroundColor: "var(--teal-soft)", accentColor: "var(--teal)" }}
+            style={{ backgroundColor: "var(--accent-soft)", accentColor: "var(--accent)" }}
             aria-label="Audio progress"
           />
           <span className="w-9 text-right font-mono text-[11px] tabular-nums" style={{ color: "var(--ink-muted)" }}>
@@ -118,8 +140,8 @@ export function AudioCompanionPlayer({
       <button
         type="button"
         onClick={cycleSpeed}
-        className="shrink-0 rounded-[6px] border px-2.5 py-1 font-mono text-[11px] font-medium tabular-nums transition-colors hover:bg-[var(--teal-soft)]"
-        style={{ borderColor: "var(--border)", color: "var(--teal-ink)" }}
+        className="spring-press shrink-0 rounded-full border px-3 py-1 font-mono text-[11px] font-semibold tabular-nums hover:bg-[var(--accent-soft)]"
+        style={{ borderColor: "var(--border)", color: "var(--accent)" }}
         aria-label="Playback speed"
       >
         {SPEEDS[speedIdx]}x

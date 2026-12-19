@@ -1,81 +1,93 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-serif: var(--font-playfair), Georgia, Cambria, "Times New Roman", serif;
-  --font-sans: var(--font-poppins), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-stix), Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: var(--font-commissioner), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-source-code-pro), ui-monospace, SFMono-Regular, monospace;
 }
 
 /* ============================================================================
-   Bahumukh Design System — "Tactile Folio" (generated with Google Stitch)
-   Primary: Deep Aubergine Plum (#491531)
-   Secondary: Warm Teal (#1A6969)
-   Tertiary: Warm Amber Ochre (#7A4B1E)
-   Surfaces: Archival Sandstone Paper (#FCF9F7 / #F6F3F1)
+   Bahumukh Editorial Social — Stitch Design System
+   Primary: Abyssal Botanical Teal (#004442 / #0B5D5B)
+   Highlight: Crisp Seafoam (#8ED3CF) & Mint Glow (#AAEFEC)
+   Tertiary: Terracotta Ochre (#5F2F16 / #FFB694)
+   Surfaces: Layered Mineral Neutrals (#F8FAF9 -> #FFFFFF / Dark #101414 -> #272B2A)
    ============================================================================ */
 
 :root {
-  --bg: #fcf9f7;
+  --bg: #f8faf9;
   --surface: #ffffff;
-  --surface-muted: #f6f3f1;
-  --surface-container: #f0edeb;
-  --surface-variant: #f2dde3;
-  --border: #d5c2c7;
-  --border-strong: #837378;
-  --ink: #1b1c1b;
-  --ink-secondary: #514348;
-  --ink-muted: #6d5d63;
+  --surface-muted: #f2f4f3;
+  --surface-container: #eceeed;
+  --surface-high: #e6e9e8;
+  --surface-variant: #dae5e3;
+  --border: #bec9c7;
+  --border-strong: #6f7978;
+  --ink: #191c1c;
+  --ink-secondary: #3f4948;
+  --ink-muted: #586462;
 
-  --accent: #491531;
-  --accent-hover: #642b47;
+  --accent: #004442;
+  --accent-container: #0b5d5b;
+  --accent-hover: #0b5d5b;
   --accent-on: #ffffff;
-  --accent-soft: #f2dde3;
-  --accent-ink: #491531;
+  --accent-soft: #cae5e3;
+  --accent-ink: #003736;
 
-  --teal: #1a6969;
+  --teal: #0b5d5b;
   --teal-on: #ffffff;
-  --teal-soft: #e0f2f2;
-  --teal-ink: #0e4747;
+  --teal-soft: #dae5e3;
+  --teal-ink: #004442;
+  --seafoam: #8ed3cf;
+  --mint: #aaefec;
 
-  --tertiary: #7a4b1e;
-  --tertiary-soft: #f7eae0;
-  --tertiary-ink: #4f2e0e;
+  --tertiary: #5f2f16;
+  --tertiary-soft: #f7e6dd;
+  --tertiary-ink: #51240b;
 
   --danger: #ba1a1a;
   --danger-soft: #ffdad6;
   --danger-ink: #93000a;
+
+  --ambient-shadow: 0 8px 24px -4px rgba(0, 68, 66, 0.12);
 }
 
 .dark {
-  --bg: #131313;
-  --surface: #1b1c1b;
-  --surface-muted: #20201f;
-  --surface-container: #2a2a29;
-  --surface-variant: #514348;
-  --border: #514348;
-  --border-strong: #9e8c92;
-  --ink: #e5e2e0;
-  --ink-secondary: #d5c2c7;
-  --ink-muted: #b0a0a6;
+  --bg: #101414;
+  --surface: #191c1c;
+  --surface-muted: #1d2020;
+  --surface-container: #272b2a;
+  --surface-high: #323535;
+  --surface-variant: #3f4948;
+  --border: #3f4948;
+  --border-strong: #899392;
+  --ink: #e0e3e2;
+  --ink-secondary: #bec9c7;
+  --ink-muted: #98a3a1;
 
-  --accent: #ffb0d1;
-  --accent-hover: #ffc8df;
-  --accent-on: #531d38;
-  --accent-soft: #642b47;
-  --accent-ink: #ffecf1;
+  --accent: #8ed3cf;
+  --accent-container: #0b5d5b;
+  --accent-hover: #aaefec;
+  --accent-on: #003736;
+  --accent-soft: #0b5d5b;
+  --accent-ink: #aaefec;
 
-  --teal: #8cd3d2;
-  --teal-on: #003737;
-  --teal-soft: #005a5a;
-  --teal-ink: #b6fefd;
+  --teal: #8ed3cf;
+  --teal-on: #003736;
+  --teal-soft: #1f3c3b;
+  --teal-ink: #aaefec;
+  --seafoam: #8ed3cf;
+  --mint: #aaefec;
 
-  --tertiary: #e8c39e;
-  --tertiary-soft: #5a3615;
-  --tertiary-ink: #f7eae0;
+  --tertiary: #ffb694;
+  --tertiary-soft: #51240b;
+  --tertiary-ink: #ffb695;
 
   --danger: #ffb4ab;
   --danger-soft: #93000a;
   --danger-ink: #ffdad6;
+
+  --ambient-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.45);
 }
 
 html {
@@ -90,6 +102,7 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  transition: background-color 220ms ease-out, color 220ms ease-out;
 }
 
 .font-editorial {
@@ -100,22 +113,135 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tactile Folio Double-Border Editorial Frame */
+/* Sculptural mineral framing & subtle teal aura */
 .folio-frame {
   border: 1px solid var(--border);
-  box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px color-mix(in srgb, var(--border) 65%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 .folio-frame-teal {
   border: 1px solid color-mix(in srgb, var(--teal) 35%, transparent);
-  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px color-mix(in srgb, var(--teal) 20%, transparent);
+  box-shadow: var(--ambient-shadow);
 }
 
-/* Editorial Long-Form Prose Styles */
+.glass-surface {
+  background-color: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* ============================================================================
+   Motion Choreography (spring press, card enter, hover lift, waveform, progress)
+   ============================================================================ */
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes waveformPulse {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ringArcDraw {
+  from {
+    stroke-dashoffset: 188.5;
+  }
+}
+
+@keyframes storyProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes subtleFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.animate-card-enter {
+  animation: cardEnter 280ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.hover-lift {
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 160ms ease-out,
+    box-shadow 160ms ease-out,
+    background-color 160ms ease-out;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  box-shadow: 0 8px 22px -12px rgba(0, 68, 66, 0.22);
+}
+
+.spring-press {
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 140ms ease-out,
+    color 140ms ease-out,
+    opacity 140ms ease-out;
+}
+
+.spring-press:active {
+  transform: scale(0.95);
+}
+
+.moment-ring-arc {
+  animation: ringArcDraw 600ms ease-out both;
+}
+
+.story-progress-fill {
+  transform-origin: left center;
+  animation: storyProgress 6000ms linear forwards;
+}
+
+.wave-bar {
+  transform-origin: center bottom;
+}
+
+.wave-bar-playing {
+  animation: waveformPulse 650ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-card-enter,
+  .moment-ring-arc,
+  .story-progress-fill,
+  .wave-bar-playing {
+    animation: none !important;
+  }
+  .hover-lift,
+  .spring-press,
+  body {
+    transition-duration: 0ms !important;
+  }
+}
+
+/* Editorial Long-Form Prose */
 .prose-editorial {
   font-family: var(--font-sans);
   font-size: 1.0625rem;
-  line-height: 1.82;
+  line-height: 1.78;
   color: var(--ink-secondary);
   max-width: 68ch;
 }
@@ -133,12 +259,8 @@ body {
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.24;
-  margin-top: 2.35rem;
-  margin-bottom: 0.75rem;
-}
-
-.prose-editorial h1 {
-  font-size: 2.25rem;
+  margin-top: 2.3rem;
+  margin-bottom: 0.7rem;
 }
 
 .prose-editorial h2 {
@@ -160,43 +282,33 @@ body {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-  transition: color 120ms ease-out;
-}
-
-.prose-editorial a:hover {
-  color: var(--accent-hover);
 }
 
 .prose-editorial blockquote {
   font-family: var(--font-serif);
   border-left: 3px solid var(--accent);
   padding: 0.5rem 0 0.5rem 1.35rem;
-  margin: 1.85rem 0;
+  margin: 1.8rem 0;
   font-style: italic;
   font-size: 1.22rem;
   line-height: 1.6;
   color: var(--ink);
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent-soft) 45%, transparent), transparent);
-}
-
-.prose-editorial ul,
-.prose-editorial ol {
-  padding-left: 1.45rem;
-  margin-top: 1.15rem;
+  border-radius: 0 12px 12px 0;
 }
 
 .prose-editorial ul {
   list-style-type: disc;
+  padding-left: 1.4rem;
 }
 
 .prose-editorial ol {
   list-style-type: decimal;
+  padding-left: 1.4rem;
 }
 
-.prose-editorial li {
-  margin-top: 0.55rem;
-  padding-left: 0.25rem;
+.prose-editorial li + li {
+  margin-top: 0.45rem;
 }
 
 .prose-editorial li::marker {
@@ -209,22 +321,20 @@ body {
   font-size: 0.84em;
   background-color: var(--surface-muted);
   border: 1px solid var(--border);
-  padding: 0.14rem 0.42rem;
+  padding: 0.14rem 0.4rem;
   border-radius: 4px;
-  color: var(--ink);
 }
 
 .prose-editorial pre {
   font-family: var(--font-mono);
   font-size: 0.84rem;
   line-height: 1.65;
-  background-color: #1b1c1b;
-  color: #f3f0ee;
-  padding: 1.25rem 1.4rem;
-  border-radius: 10px;
+  background-color: #101414;
+  color: #e0e3e2;
+  padding: 1.25rem;
+  border-radius: 12px;
   overflow-x: auto;
   border: 1px solid var(--border);
-  margin: 1.75rem 0;
 }
 
 .prose-editorial pre code {
@@ -232,52 +342,24 @@ body {
   border: none;
   padding: 0;
   color: inherit;
-  font-size: inherit;
 }
 
 .prose-editorial img {
-  border-radius: 10px;
-  margin: 2rem 0;
+  border-radius: 12px;
+  margin: 1.8rem 0;
   width: 100%;
   border: 1px solid var(--border);
-}
-
-.prose-editorial hr {
-  border: 0;
-  border-top: 1px solid var(--border);
-  margin: 2.5rem auto;
-  width: 32%;
 }
 
 .prose-editorial mark,
 .tiptap mark {
-  background-color: var(--tertiary-soft);
-  color: var(--tertiary-ink);
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
   padding: 0.05rem 0.25rem;
   border-radius: 4px;
 }
 
-.prose-editorial table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-  margin: 1.75rem 0;
-}
-
-.prose-editorial th,
-.prose-editorial td {
-  border: 1px solid var(--border);
-  padding: 0.65rem 0.85rem;
-  text-align: left;
-}
-
-.prose-editorial th {
-  background-color: var(--surface-muted);
-  font-weight: 600;
-  color: var(--ink);
-}
-
-/* Tiptap Rich-Text Editor Styles */
+/* Tiptap editor */
 .tiptap {
   outline: none;
   min-height: 440px;
@@ -292,10 +374,10 @@ body {
   opacity: 0.6;
 }
 
-/* Subtle scrollbars */
+/* Sleek scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -303,6 +385,6 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
+  background: color-mix(in srgb, var(--accent) 30%, var(--border));
   border-radius: 9999px;
 }

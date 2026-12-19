@@ -1,23 +1,22 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Poppins, Source_Code_Pro } from "next/font/google";
+import { Commissioner, Source_Code_Pro, STIX_Two_Text } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { DemoBanner } from "@/components/DemoBanner";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
-const playfair = Playfair_Display({
+const stixTwoText = STIX_Two_Text({
   subsets: ["latin"],
-  variable: "--font-playfair",
+  variable: "--font-stix",
   weight: ["600", "700"],
   style: ["normal", "italic"],
 });
 
-const poppins = Poppins({
+const commissioner = Commissioner({
   subsets: ["latin"],
-  variable: "--font-poppins",
-  weight: ["400", "500", "600"],
+  variable: "--font-commissioner",
+  weight: ["400", "500", "600", "700"],
 });
 
 const sourceCodePro = Source_Code_Pro({
@@ -28,11 +27,11 @@ const sourceCodePro = Source_Code_Pro({
 
 export const metadata: Metadata = {
   title: {
-    default: "Bahumukh — Stories with many faces, written to linger",
+    default: "Bahumukh — Moments, Thoughts & Articles",
     template: "%s · Bahumukh",
   },
   description:
-    "A multi-user editorial blogging, newsletter, and audio-companion platform for Indian regional languages and candid long-form writing.",
+    "A next-generation Indian editorial social platform blending 6-hour ephemeral Moments, 500-character Thoughts, and long-form multilingual Articles with Audio Companions.",
 };
 
 export default function RootLayout({
@@ -44,12 +43,11 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${playfair.variable} ${poppins.variable} ${sourceCodePro.variable}`}
+      className={`${stixTwoText.variable} ${commissioner.variable} ${sourceCodePro.variable}`}
     >
       <body className="flex min-h-screen flex-col antialiased">
         <ThemeProvider>
           <AuthProvider>
-            <DemoBanner />
             <Navbar />
             <main className="flex-1">{children}</main>
             <Footer />

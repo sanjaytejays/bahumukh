@@ -78,7 +78,7 @@ export function ThoughtCard({ thought, onRefresh }: ThoughtCardProps) {
 
   return (
     <article
-      className="rounded-[10px] border p-5 transition-colors hover:border-[var(--border-strong)]"
+      className="animate-card-enter hover-lift rounded-[16px] border p-5"
       style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
     >
       {thought.reposted_thought && (

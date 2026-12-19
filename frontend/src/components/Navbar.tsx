@@ -79,18 +79,15 @@ export function Navbar() {
   return (
     <>
       <header
-        className="sticky top-0 z-40 border-b backdrop-blur-md transition-colors"
-        style={{
-          backgroundColor: "color-mix(in srgb, var(--bg) 88%, transparent)",
-          borderColor: "var(--border)",
-        }}
+        className="glass-surface sticky top-0 z-40 border-b transition-colors"
+        style={{ borderColor: "var(--border)" }}
       >
-        <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-8">
+        <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6">
           {/* Brand */}
           <div className="flex items-center gap-8">
-            <Link href="/" className="group flex items-center gap-2.5">
+            <Link href="/" className="spring-press group flex items-center gap-2.5">
               <span
-                className="flex h-8 w-8 items-center justify-center rounded-[6px] font-editorial text-lg font-bold transition-transform group-hover:-rotate-3"
+                className="flex h-9 w-9 items-center justify-center rounded-[10px] font-editorial text-lg font-bold transition-transform group-hover:rotate-3"
                 style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
               >
                 B
@@ -388,6 +385,49 @@ export function Navbar() {
       </header>
 
       <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+
+      {/* Floating Responsive Mobile Dock */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="glass-surface fixed bottom-3 left-1/2 z-40 flex h-16 w-[calc(100%-24px)] max-w-md -translate-x-1/2 items-center justify-around rounded-[24px] border px-2 md:hidden"
+        style={{ borderColor: "var(--border)", boxShadow: "var(--ambient-shadow)" }}
+      >
+        {[
+          { href: "/", icon: BookOpen, label: "Feed" },
+          { href: "/explore", icon: Users, label: "Discover" },
+          { href: "/write", icon: PenLine, label: "Article", primary: true },
+          { href: "/notifications", icon: Bell, label: "Alerts", badge: unreadCount },
+          { href: user && profile ? `/u/${profile.username}` : "/login", icon: UserIcon, label: user ? "Profile" : "Sign in" },
+        ].map((item) => {
+          const Icon = item.icon;
+          const active = pathname === item.href;
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
+              className="spring-press relative flex flex-col items-center gap-0.5 px-3 py-1.5"
+              style={{ color: item.primary ? "var(--accent-on)" : active ? "var(--accent)" : "var(--ink-muted)" }}
+            >
+              {item.primary ? (
+                <span
+                  className="flex h-10 w-10 items-center justify-center rounded-full"
+                  style={{ backgroundColor: "var(--accent)", color: "var(--accent-on)" }}
+                >
+                  <Icon className="h-4 w-4" />
+                </span>
+              ) : (
+                <>
+                  <Icon className="h-5 w-5" />
+                  <span className="text-[10px] font-semibold">{item.label}</span>
+                  {item.badge ? (
+                    <span className="absolute right-2 top-1 h-2 w-2 rounded-full bg-red-600" />
+                  ) : null}
+                </>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
     </>
   );
 }

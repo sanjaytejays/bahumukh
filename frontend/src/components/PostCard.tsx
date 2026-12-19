@@ -170,7 +170,7 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
 
   return (
     <article
-      className="group flex h-full flex-col overflow-hidden rounded-[10px] border transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
+      className="animate-card-enter hover-lift group flex h-full flex-col overflow-hidden rounded-[16px] border"
       style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
     >
       <Link href={postHref} className="relative block aspect-[16/10] overflow-hidden">
