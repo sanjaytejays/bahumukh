@@ -208,12 +208,22 @@ export function Navbar() {
                       </Link>
                       {profile && (
                         <Link
-                          href={`/profile/${profile.username}`}
+                          href={`/u/${profile.username}`}
                           className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-[var(--surface-muted)]"
                           style={{ color: "var(--ink-secondary)" }}
                         >
                           <UserIcon className="h-4 w-4" />
                           Public Profile
+                        </Link>
+                      )}
+                      {profile?.role === "admin" && (
+                        <Link
+                          href="/admin"
+                          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-[var(--surface-muted)]"
+                          style={{ color: "var(--accent)" }}
+                        >
+                          <Settings className="h-4 w-4" />
+                          Moderation Admin
                         </Link>
                       )}
                       <Link

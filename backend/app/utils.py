@@ -29,16 +29,21 @@ def unique_slug(base_text: str, existing_slugs: set[str]) -> str:
     return candidate
 
 
+def strip_to_plain_text(content: str) -> str:
+    plain = _TAG_RE.sub(" ", content or "")
+    plain = plain.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+    plain = _MARKDOWN_STRIP_RE.sub(" ", plain)
+    return _WHITESPACE_RE.sub(" ", plain).strip()
+
+
 def estimate_reading_time(content: str, words_per_minute: int = 210) -> int:
-    plain = _MARKDOWN_STRIP_RE.sub(" ", _TAG_RE.sub(" ", content or ""))
+    plain = strip_to_plain_text(content)
     words = [w for w in plain.split() if w]
     return max(1, math.ceil(len(words) / words_per_minute))
 
 
 def generate_excerpt(content: str, max_chars: int = 190) -> str:
-    plain = _TAG_RE.sub(" ", content or "")
-    plain = _MARKDOWN_STRIP_RE.sub(" ", plain)
-    plain = _WHITESPACE_RE.sub(" ", plain).strip()
+    plain = strip_to_plain_text(content)
     if len(plain) <= max_chars:
         return plain
     truncated = plain[:max_chars].rsplit(" ", 1)[0].rstrip(".,;:")

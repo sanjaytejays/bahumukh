@@ -92,7 +92,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
               {results.map((post) => (
                 <Link
                   key={post.id}
-                  href={`/posts/${post.slug}`}
+                  href={`/post/${post.slug}`}
                   onClick={onClose}
                   className="group flex items-start justify-between gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--surface-muted)]"
                 >

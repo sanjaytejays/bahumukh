@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     supabase_anon_key: str = ""
     supabase_service_role_key: str = ""
     supabase_storage_bucket: str = "blog-media"
+    supabase_audio_bucket: str = "blog-audio"
 
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     allow_demo_mode: bool = True

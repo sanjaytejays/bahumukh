@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { Bookmark, Check, Eye, Heart, MessageCircle, Share2 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "./AuthProvider";
+import { ReportPostModal } from "./ReportPostModal";
 import { formatCompactNumber } from "@/lib/utils";
 
 interface EngagementBarProps {
   postId: string;
+  postTitle?: string;
   initialLikes: number;
   initialLiked: boolean;
   initialBookmarked: boolean;
@@ -18,6 +20,7 @@ interface EngagementBarProps {
 
 export function EngagementBar({
   postId,
+  postTitle = "Story",
   initialLikes,
   initialLiked,
   initialBookmarked,
@@ -148,6 +151,8 @@ export function EngagementBar({
               </>
             )}
           </button>
+
+          <ReportPostModal postId={postId} postTitle={postTitle} />
         </div>
       </div>
 

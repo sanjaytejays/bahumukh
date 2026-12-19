@@ -1,14 +1,22 @@
 import type {
+  AdminOverview,
   AuthorStats,
+  AuthorSubscriber,
   Category,
   CommentItem,
   HealthStatus,
+  LanguageCode,
+  ModerationStatus,
+  NewsletterDispatch,
   PostDetail,
   PostInput,
   PostListResponse,
   PostSort,
   PostSummary,
   Profile,
+  ReportItem,
+  ReportReason,
+  ReportStatus,
   Tag,
 } from "./types";
 
@@ -46,9 +54,7 @@ async function request<T>(
     cache: rest.cache ?? "no-store",
   });
 
-  if (res.status === 204) {
-    return undefined as T;
-  }
+  if (res.status === 204) return undefined as T;
 
   let body: unknown = null;
   const text = await res.text();
@@ -83,6 +89,9 @@ export const api = {
     category?: string;
     tag?: string;
     author?: string;
+    language?: LanguageCode;
+    anonymous?: boolean;
+    has_audio?: boolean;
     featured?: boolean;
     sort?: PostSort;
     page?: number;
@@ -94,6 +103,9 @@ export const api = {
     if (params.category) qs.set("category", params.category);
     if (params.tag) qs.set("tag", params.tag);
     if (params.author) qs.set("author", params.author);
+    if (params.language) qs.set("language", params.language);
+    if (params.anonymous !== undefined) qs.set("anonymous", String(params.anonymous));
+    if (params.has_audio !== undefined) qs.set("has_audio", String(params.has_audio));
     if (params.featured !== undefined) qs.set("featured", String(params.featured));
     if (params.sort) qs.set("sort", params.sort);
     if (params.page) qs.set("page", String(params.page));
@@ -123,10 +135,7 @@ export const api = {
     }),
 
   deletePost: (id: string, token: string) =>
-    request<void>(`/api/posts/${encodeURIComponent(id)}`, {
-      method: "DELETE",
-      token,
-    }),
+    request<void>(`/api/posts/${encodeURIComponent(id)}`, { method: "DELETE", token }),
 
   incrementView: (id: string) =>
     request<{ views_count: number }>(`/api/posts/${encodeURIComponent(id)}/view`, {
@@ -145,11 +154,26 @@ export const api = {
       token,
     }),
 
-  listMyPosts: (token: string) =>
-    request<PostSummary[]>("/api/posts/me/all", { token }),
+  reportPost: (
+    id: string,
+    payload: { reason: ReportReason; details: string },
+    token?: string | null
+  ) =>
+    request<ReportItem>(`/api/posts/${encodeURIComponent(id)}/report`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+      token,
+    }),
 
-  listMyBookmarks: (token: string) =>
-    request<PostSummary[]>("/api/posts/me/bookmarks", { token }),
+  dispatchPostNewsletter: (id: string, token: string) =>
+    request<NewsletterDispatch>(`/api/posts/${encodeURIComponent(id)}/dispatch`, {
+      method: "POST",
+      token,
+    }),
+
+  listMyPosts: (token: string) => request<PostSummary[]>("/api/posts/me/all", { token }),
+
+  listMyBookmarks: (token: string) => request<PostSummary[]>("/api/posts/me/bookmarks", { token }),
 
   listComments: (postId: string) =>
     request<CommentItem[]>(`/api/posts/${encodeURIComponent(postId)}/comments`),
@@ -180,6 +204,7 @@ export const api = {
       bio: string;
       avatar_url: string | null;
       website_url: string | null;
+      verified_role_badge: string | null;
     }>,
     token: string
   ) =>
@@ -197,11 +222,26 @@ export const api = {
   subscribeNewsletter: (email: string) =>
     request<{ email: string; message: string; already_subscribed: boolean }>(
       "/api/newsletter/subscribe",
-      {
-        method: "POST",
-        body: JSON.stringify({ email }),
-      }
+      { method: "POST", body: JSON.stringify({ email }) }
     ),
+
+  subscribeToAuthor: (username: string, email: string) =>
+    request<{ email: string; message: string; already_subscribed: boolean }>(
+      `/api/authors/${encodeURIComponent(username)}/subscribe`,
+      { method: "POST", body: JSON.stringify({ email }) }
+    ),
+
+  listMySubscribers: (token: string) =>
+    request<AuthorSubscriber[]>("/api/newsletter/me/subscribers", { token }),
+
+  deleteMySubscriber: (subscriberId: string, token: string) =>
+    request<void>(`/api/newsletter/me/subscribers/${encodeURIComponent(subscriberId)}`, {
+      method: "DELETE",
+      token,
+    }),
+
+  listMyDispatches: (token: string) =>
+    request<NewsletterDispatch[]>("/api/newsletter/me/dispatches", { token }),
 
   uploadImage: (file: File, token: string) => {
     const form = new FormData();
@@ -212,4 +252,37 @@ export const api = {
       token,
     });
   },
+
+  uploadAudio: (file: File, token: string) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<{ url: string; path: string; content_type: string }>("/api/uploads/audio", {
+      method: "POST",
+      body: form,
+      token,
+    });
+  },
+
+  // Admin moderation
+  adminOverview: (token: string) => request<AdminOverview>("/api/admin/overview", { token }),
+  adminListPosts: (token: string) => request<PostSummary[]>("/api/admin/posts", { token }),
+  adminModeratePost: (
+    postId: string,
+    payload: { moderation_status: ModerationStatus; moderation_note?: string },
+    token: string
+  ) =>
+    request<PostSummary>(`/api/admin/posts/${encodeURIComponent(postId)}/moderation`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+      token,
+    }),
+  adminDeletePost: (postId: string, token: string) =>
+    request<void>(`/api/admin/posts/${encodeURIComponent(postId)}`, { method: "DELETE", token }),
+  adminListReports: (token: string) => request<ReportItem[]>("/api/admin/reports", { token }),
+  adminUpdateReport: (reportId: string, status: ReportStatus, token: string) =>
+    request<ReportItem>(`/api/admin/reports/${encodeURIComponent(reportId)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+      token,
+    }),
 };

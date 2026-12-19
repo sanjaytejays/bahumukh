@@ -7,7 +7,7 @@ import { Lock } from "lucide-react";
 import { api } from "@/lib/api";
 import type { PostInput } from "@/lib/types";
 import { useAuth } from "@/components/AuthProvider";
-import { MarkdownEditor } from "@/components/MarkdownEditor";
+import { RichTextEditor } from "@/components/RichTextEditor";
 
 export default function WritePage() {
   const router = useRouter();
@@ -20,10 +20,11 @@ export default function WritePage() {
     try {
       const created = await api.createPost(payload, accessToken);
       if (created.status === "published") {
-        router.push(`/posts/${created.slug}`);
+        router.push(`/post/${created.slug}`);
       } else {
-        router.push("/dashboard");
+        router.push(`/edit/${created.id}`);
       }
+      return created;
     } finally {
       setSaving(false);
     }
@@ -31,7 +32,7 @@ export default function WritePage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-16">
+      <div className="mx-auto max-w-6xl px-4 py-16">
         <div className="h-96 animate-pulse rounded-2xl" style={{ backgroundColor: "var(--surface-muted)" }} />
       </div>
     );
@@ -41,7 +42,7 @@ export default function WritePage() {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: "var(--accent)" }}>
-          Author Studio
+          Author Studio · Powered by Tiptap
         </p>
         <h1 className="font-editorial mt-1.5 text-4xl font-medium" style={{ color: "var(--ink)" }}>
           Write a new story
@@ -57,14 +58,10 @@ export default function WritePage() {
             <Lock className="mt-0.5 h-5 w-5 shrink-0" />
             <div className="text-sm">
               <p className="font-semibold">
-                {supabaseReady
-                  ? "Sign in to save drafts and publish"
-                  : "Supabase connection needed to publish"}
+                {supabaseReady ? "Sign in to upload media and publish" : "Supabase connection needed"}
               </p>
               <p className="mt-0.5 opacity-85">
-                {supabaseReady
-                  ? "You can draft here, then sign in with Supabase Auth to persist your story."
-                  : "You can test the Markdown studio below. Add your Supabase keys in .env files to save & publish."}
+                Drafts auto-save locally in your browser while you compose. Sign in to publish publicly or pseudonymously.
               </p>
             </div>
           </div>
@@ -78,7 +75,7 @@ export default function WritePage() {
         </div>
       )}
 
-      <MarkdownEditor onSave={handleSave} saving={saving} />
+      <RichTextEditor onSave={handleSave} saving={saving} />
     </div>
   );
 }

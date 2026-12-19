@@ -1,7 +1,8 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight, Clock, Heart, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Clock, Headphones, Heart, MessageCircle, ShieldCheck } from "lucide-react";
 import type { PostSummary } from "@/lib/types";
+import { getLanguageLabel } from "@/lib/languages";
 import { formatCompactNumber, formatDate, getInitials } from "@/lib/utils";
 
 interface PostCardProps {
@@ -11,13 +12,26 @@ interface PostCardProps {
 }
 
 export function PostCard({ post, variant = "grid", index }: PostCardProps) {
+  const postHref = `/post/${post.slug}`;
+  const isAnon = post.is_anonymous || post.author.is_anonymous;
+  const authorHref = isAnon ? "#" : `/u/${post.author.username}`;
+
+  const AuthorLink = ({ className, children }: { className?: string; children: React.ReactNode }) =>
+    isAnon ? (
+      <span className={className}>{children}</span>
+    ) : (
+      <Link href={authorHref} className={className}>
+        {children}
+      </Link>
+    );
+
   if (variant === "featured") {
     return (
       <article
         className="group grid overflow-hidden rounded-2xl border transition-all hover:border-[var(--border-strong)] lg:grid-cols-12"
         style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
       >
-        <Link href={`/posts/${post.slug}`} className="relative block aspect-[16/10] overflow-hidden lg:col-span-7 lg:aspect-auto lg:min-h-[380px]">
+        <Link href={postHref} className="relative block aspect-[16/10] overflow-hidden lg:col-span-7 lg:aspect-auto lg:min-h-[380px]">
           {post.cover_image_url ? (
             <img
               src={post.cover_image_url}
@@ -36,7 +50,7 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
 
         <div className="flex flex-col justify-between p-6 sm:p-9 lg:col-span-5">
           <div>
-            <div className="flex items-center gap-2.5 text-xs font-medium">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
               <span
                 className="rounded-full px-2.5 py-0.5 font-semibold uppercase tracking-wider"
                 style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent-ink)" }}
@@ -52,9 +66,19 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
                   {post.category.name}
                 </Link>
               )}
+              {post.language !== "en" && (
+                <span className="rounded-full border px-2 py-0.5 text-[11px]" style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}>
+                  {getLanguageLabel(post.language)}
+                </span>
+              )}
+              {post.audio_url && (
+                <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px]" style={{ borderColor: "var(--border)", color: "var(--accent)" }}>
+                  <Headphones className="h-3 w-3" /> Audio
+                </span>
+              )}
             </div>
 
-            <Link href={`/posts/${post.slug}`} className="mt-4 block">
+            <Link href={postHref} className="mt-4 block">
               <h2
                 className="font-editorial text-3xl font-medium leading-[1.15] tracking-tight transition-colors group-hover:text-[var(--accent)] sm:text-4xl"
                 style={{ color: "var(--ink)" }}
@@ -69,8 +93,8 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
           </div>
 
           <div className="mt-8 flex items-center justify-between gap-4 border-t pt-5" style={{ borderColor: "var(--border)" }}>
-            <Link href={`/profile/${post.author.username}`} className="flex items-center gap-2.5">
-              {post.author.avatar_url ? (
+            <AuthorLink className="flex items-center gap-2.5">
+              {post.author.avatar_url && !isAnon ? (
                 <img
                   src={post.author.avatar_url}
                   alt={post.author.display_name}
@@ -81,21 +105,26 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
                   className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold"
                   style={{ backgroundColor: "var(--surface-muted)", color: "var(--ink)" }}
                 >
-                  {getInitials(post.author.display_name)}
+                  {isAnon ? <ShieldCheck className="h-4 w-4" style={{ color: "var(--accent)" }} /> : getInitials(post.author.display_name)}
                 </div>
               )}
               <div>
-                <p className="text-sm font-medium leading-tight" style={{ color: "var(--ink)" }}>
+                <p className="flex items-center gap-1.5 text-sm font-medium leading-tight" style={{ color: "var(--ink)" }}>
                   {post.author.display_name}
+                  {post.verified_role_badge && (
+                    <span className="rounded px-1.5 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent-ink)" }}>
+                      {post.verified_role_badge}
+                    </span>
+                  )}
                 </p>
                 <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
                   {formatDate(post.published_at)} · {post.reading_time_minutes} min read
                 </p>
               </div>
-            </Link>
+            </AuthorLink>
 
             <Link
-              href={`/posts/${post.slug}`}
+              href={postHref}
               className="flex h-9 w-9 items-center justify-center rounded-full border transition-colors group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]"
               style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}
               aria-label={`Read ${post.title}`}
@@ -110,7 +139,7 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
 
   if (variant === "compact") {
     return (
-      <Link href={`/posts/${post.slug}`} className="group flex items-start gap-3.5 py-3">
+      <Link href={postHref} className="group flex items-start gap-3.5 py-3">
         {index !== undefined && (
           <span
             className="font-editorial w-7 shrink-0 text-2xl font-medium leading-none opacity-45 transition-opacity group-hover:opacity-100"
@@ -144,7 +173,7 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
       className="group flex h-full flex-col overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
       style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
     >
-      <Link href={`/posts/${post.slug}`} className="relative block aspect-[16/10] overflow-hidden">
+      <Link href={postHref} className="relative block aspect-[16/10] overflow-hidden">
         {post.cover_image_url ? (
           <img
             src={post.cover_image_url}
@@ -159,27 +188,41 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
             B
           </div>
         )}
+        {post.audio_url && (
+          <span
+            className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-sm"
+          >
+            <Headphones className="h-3 w-3" /> Voice note
+          </span>
+        )}
       </Link>
 
       <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-center justify-between gap-2 text-xs">
-          {post.category ? (
-            <Link
-              href={`/?category=${post.category.slug}`}
-              className="font-semibold uppercase tracking-wider hover:underline"
-              style={{ color: post.category.accent_color }}
-            >
-              {post.category.name}
-            </Link>
-          ) : (
-            <span style={{ color: "var(--ink-muted)" }}>Story</span>
-          )}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2">
+            {post.category ? (
+              <Link
+                href={`/?category=${post.category.slug}`}
+                className="font-semibold uppercase tracking-wider hover:underline"
+                style={{ color: post.category.accent_color }}
+              >
+                {post.category.name}
+              </Link>
+            ) : (
+              <span style={{ color: "var(--ink-muted)" }}>Story</span>
+            )}
+            {post.language !== "en" && (
+              <span className="rounded px-1.5 py-0.5 text-[10px] font-medium" style={{ backgroundColor: "var(--surface-muted)", color: "var(--ink-muted)" }}>
+                {getLanguageLabel(post.language)}
+              </span>
+            )}
+          </div>
           <span className="inline-flex items-center gap-1" style={{ color: "var(--ink-muted)" }}>
             <Clock className="h-3 w-3" /> {post.reading_time_minutes} min
           </span>
         </div>
 
-        <Link href={`/posts/${post.slug}`} className="mt-2.5 block">
+        <Link href={postHref} className="mt-2.5 block">
           <h3
             className="font-editorial line-clamp-2 text-xl font-medium leading-snug tracking-tight transition-colors group-hover:text-[var(--accent)]"
             style={{ color: "var(--ink)" }}
@@ -196,8 +239,8 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
           className="mt-5 flex items-center justify-between gap-2 border-t pt-3.5 text-xs"
           style={{ borderColor: "var(--border)" }}
         >
-          <Link href={`/profile/${post.author.username}`} className="flex min-w-0 items-center gap-2">
-            {post.author.avatar_url ? (
+          <AuthorLink className="flex min-w-0 items-center gap-2">
+            {post.author.avatar_url && !isAnon ? (
               <img
                 src={post.author.avatar_url}
                 alt={post.author.display_name}
@@ -208,13 +251,13 @@ export function PostCard({ post, variant = "grid", index }: PostCardProps) {
                 className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold"
                 style={{ backgroundColor: "var(--surface-muted)", color: "var(--ink)" }}
               >
-                {getInitials(post.author.display_name)}
+                {isAnon ? <ShieldCheck className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} /> : getInitials(post.author.display_name)}
               </div>
             )}
             <span className="truncate font-medium" style={{ color: "var(--ink-secondary)" }}>
               {post.author.display_name}
             </span>
-          </Link>
+          </AuthorLink>
 
           <div className="flex shrink-0 items-center gap-3" style={{ color: "var(--ink-muted)" }}>
             <span className="inline-flex items-center gap-1">

@@ -2,15 +2,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routers import categories, comments, newsletter, posts, profiles, uploads
+from app.routers import admin, categories, comments, newsletter, posts, profiles, uploads
 from app.schemas import HealthResponse
 
 settings = get_settings()
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.1.0",
-    description="REST API powering the Bahumukh editorial blogging platform (Next.js + FastAPI + Supabase).",
+    version="0.2.0",
+    description="REST API powering the Bahumukh multi-user blogging, newsletter & audio platform (Next.js + FastAPI + Supabase).",
     docs_url="/docs",
     redoc_url="/redoc",
 )
@@ -29,6 +29,7 @@ app.include_router(comments.router)
 app.include_router(profiles.router)
 app.include_router(uploads.router)
 app.include_router(newsletter.router)
+app.include_router(admin.router)
 
 
 @app.get("/", tags=["Health"])

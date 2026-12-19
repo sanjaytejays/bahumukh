@@ -94,7 +94,7 @@ export function CommentSection({ postId, onCountChange }: CommentSectionProps) {
           )}
           <div>
             <Link
-              href={`/profile/${item.author.username}`}
+              href={`/u/${item.author.username}`}
               className="text-sm font-semibold hover:underline"
               style={{ color: "var(--ink)" }}
             >

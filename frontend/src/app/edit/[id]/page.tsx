@@ -7,7 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import type { PostDetail, PostInput } from "@/lib/types";
 import { useAuth } from "@/components/AuthProvider";
-import { MarkdownEditor } from "@/components/MarkdownEditor";
+import { RichTextEditor } from "@/components/RichTextEditor";
 
 export default function EditPostPage() {
   const params = useParams<{ id: string }>();
@@ -41,10 +41,9 @@ export default function EditPostPage() {
     try {
       const updated = await api.updatePost(post.id, payload, accessToken);
       if (updated.status === "published") {
-        router.push(`/posts/${updated.slug}`);
-      } else {
-        router.push("/dashboard");
+        router.push(`/post/${updated.slug}`);
       }
+      return updated;
     } finally {
       setSaving(false);
     }
@@ -90,7 +89,7 @@ export default function EditPostPage() {
       <h1 className="font-editorial mb-8 mt-3 text-4xl font-medium" style={{ color: "var(--ink)" }}>
         Edit story
       </h1>
-      <MarkdownEditor initialPost={post} onSave={handleSave} saving={saving} />
+      <RichTextEditor initialPost={post} onSave={handleSave} saving={saving} />
     </div>
   );
 }

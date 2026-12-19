@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Loader2 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
+import { VERIFIED_ROLE_BADGES } from "@/lib/languages";
 import { useAuth } from "@/components/AuthProvider";
 
 export default function SettingsPage() {
@@ -13,6 +14,7 @@ export default function SettingsPage() {
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [websiteUrl, setWebsiteUrl] = useState("");
+  const [roleBadge, setRoleBadge] = useState("");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
@@ -23,6 +25,7 @@ export default function SettingsPage() {
       setBio(profile.bio || "");
       setAvatarUrl(profile.avatar_url || "");
       setWebsiteUrl(profile.website_url || "");
+      setRoleBadge(profile.verified_role_badge || "");
     }
   }, [profile]);
 
@@ -39,6 +42,7 @@ export default function SettingsPage() {
           bio: bio.trim(),
           avatar_url: avatarUrl.trim() || null,
           website_url: websiteUrl.trim() || null,
+          verified_role_badge: roleBadge.trim() || null,
         },
         accessToken
       );
@@ -82,7 +86,7 @@ export default function SettingsPage() {
         Settings
       </h1>
       <p className="mt-1.5 text-sm" style={{ color: "var(--ink-muted)" }}>
-        Manage how readers see you across Bahumukh.
+        Manage your public profile URL (<code className="font-mono">/u/{username || "username"}</code>) and default role badge.
       </p>
 
       <form
@@ -117,9 +121,23 @@ export default function SettingsPage() {
             className="mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
             style={{ backgroundColor: "var(--bg)", borderColor: "var(--border)", color: "var(--ink)" }}
           />
-          <p className="mt-1 text-xs" style={{ color: "var(--ink-muted)" }}>
-            Lowercase letters, numbers, underscores, and hyphens (3–32 chars).
-          </p>
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+            Default Role Badge (for Pseudonymous / Verified Deep Dives)
+          </label>
+          <select
+            value={roleBadge}
+            onChange={(e) => setRoleBadge(e.target.value)}
+            className="mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none"
+            style={{ backgroundColor: "var(--bg)", borderColor: "var(--border)", color: "var(--ink)" }}
+          >
+            <option value="">None</option>
+            {VERIFIED_ROLE_BADGES.map((b) => (
+              <option key={b} value={b}>{b}</option>
+            ))}
+          </select>
         </div>
 
         <div>
@@ -165,11 +183,7 @@ export default function SettingsPage() {
         </div>
 
         {message && (
-          <p
-            className={`flex items-center gap-1.5 text-sm ${
-              message.kind === "ok" ? "text-emerald-700 dark:text-emerald-400" : "text-red-600"
-            }`}
-          >
+          <p className={`flex items-center gap-1.5 text-sm ${message.kind === "ok" ? "text-emerald-700 dark:text-emerald-400" : "text-red-600"}`}>
             {message.kind === "ok" && <Check className="h-4 w-4" />}
             {message.text}
           </p>

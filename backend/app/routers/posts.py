@@ -4,12 +4,16 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from app import store
 from app.dependencies import AuthenticatedUser, get_current_user, get_optional_user
 from app.schemas import (
+    LanguageCode,
+    NewsletterDispatchResponse,
     PostCreate,
     PostDetail,
     PostListResponse,
     PostSort,
     PostSummary,
     PostUpdate,
+    ReportCreate,
+    ReportResponse,
     ToggleResponse,
     ViewIncrementResponse,
 )
@@ -23,6 +27,9 @@ def list_posts(
     category: Optional[str] = Query(default=None, max_length=64),
     tag: Optional[str] = Query(default=None, max_length=64),
     author: Optional[str] = Query(default=None, max_length=64),
+    language: Optional[LanguageCode] = Query(default=None),
+    anonymous: Optional[bool] = Query(default=None),
+    has_audio: Optional[bool] = Query(default=None),
     featured: Optional[bool] = Query(default=None),
     sort: PostSort = Query(default="latest"),
     page: int = Query(default=1, ge=1),
@@ -34,6 +41,9 @@ def list_posts(
         category=category,
         tag=tag,
         author=author,
+        language=language,
+        anonymous=anonymous,
+        has_audio=has_audio,
         featured=featured,
         sort=sort,
         page=page,
@@ -111,3 +121,20 @@ def toggle_bookmark(
     user: AuthenticatedUser = Depends(get_current_user),
 ):
     return store.toggle_bookmark(post_id, user)
+
+
+@router.post("/{post_id}/report", response_model=ReportResponse, status_code=status.HTTP_201_CREATED)
+def report_post(
+    post_id: str,
+    payload: ReportCreate,
+    user: Optional[AuthenticatedUser] = Depends(get_optional_user),
+):
+    return store.report_post(post_id, payload, reporter_id=user.id if user else None)
+
+
+@router.post("/{post_id}/dispatch", response_model=NewsletterDispatchResponse, status_code=status.HTTP_201_CREATED)
+def dispatch_post_newsletter(
+    post_id: str,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    return store.dispatch_post_newsletter(post_id, user)

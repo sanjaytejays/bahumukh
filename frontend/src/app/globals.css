@@ -232,3 +232,32 @@ body {
   background: var(--border-strong);
   border-radius: 9999px;
 }
+
+/* Tiptap Rich-Text Editor Styles */
+.tiptap {
+  outline: none;
+  min-height: 420px;
+}
+
+.tiptap p.is-editor-empty:first-child::before {
+  color: var(--ink-muted);
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.tiptap mark {
+  background-color: #fde68a;
+  color: #1c1917;
+  padding: 0.05rem 0.25rem;
+  border-radius: 0.25rem;
+}
+
+.prose-editorial mark {
+  background-color: #fde68a;
+  color: #1c1917;
+  padding: 0.05rem 0.25rem;
+  border-radius: 0.25rem;
+}

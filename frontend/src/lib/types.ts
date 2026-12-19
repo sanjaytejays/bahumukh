@@ -1,5 +1,17 @@
 export type PostStatus = "draft" | "published";
 export type PostSort = "latest" | "popular" | "trending";
+export type LanguageCode = "en" | "hi" | "kn" | "ta" | "mr" | "bn";
+export type ContentFormat = "html" | "markdown";
+export type ModerationStatus = "approved" | "flagged" | "hidden";
+export type ReportReason =
+  | "spam"
+  | "harassment"
+  | "hate_speech"
+  | "misinformation"
+  | "doxxing"
+  | "nsfw"
+  | "other";
+export type ReportStatus = "open" | "reviewed" | "dismissed";
 
 export interface AuthorSummary {
   id: string;
@@ -8,11 +20,15 @@ export interface AuthorSummary {
   bio: string;
   avatar_url: string | null;
   website_url: string | null;
+  is_anonymous?: boolean;
+  is_verified?: boolean;
+  verified_role_badge?: string | null;
 }
 
 export interface Profile extends AuthorSummary {
   role: string;
   posts_count: number;
+  subscribers_count?: number;
   total_views: number;
   total_likes: number;
   created_at: string;
@@ -40,8 +56,24 @@ export interface PostSummary {
   slug: string;
   excerpt: string;
   cover_image_url: string | null;
+  language: LanguageCode;
+  content_format: ContentFormat;
   status: PostStatus;
   is_featured: boolean;
+  is_anonymous: boolean;
+  pseudonym?: string | null;
+  verified_role_badge?: string | null;
+  audio_url?: string | null;
+  audio_duration_seconds?: number | null;
+  photo_urls: string[];
+  sponsor_name?: string | null;
+  sponsor_description?: string | null;
+  sponsor_url?: string | null;
+  sponsor_image_url?: string | null;
+  sponsor_cta_label?: string;
+  moderation_status?: ModerationStatus;
+  moderation_note?: string | null;
+  reports_count?: number;
   reading_time_minutes: number;
   views_count: number;
   likes_count: number;
@@ -88,6 +120,44 @@ export interface AuthorStats {
   total_likes: number;
   total_comments: number;
   bookmarks_count: number;
+  subscribers_count: number;
+}
+
+export interface AuthorSubscriber {
+  id: string;
+  email: string;
+  status: string;
+  created_at: string;
+}
+
+export interface NewsletterDispatch {
+  id: string;
+  post_id: string;
+  post_title: string | null;
+  subject: string;
+  recipient_count: number;
+  status: string;
+  sent_at: string;
+}
+
+export interface ReportItem {
+  id: string;
+  post_id: string;
+  post_title: string | null;
+  post_slug: string | null;
+  reason: ReportReason;
+  details: string;
+  status: ReportStatus;
+  created_at: string;
+}
+
+export interface AdminOverview {
+  total_posts: number;
+  published_posts: number;
+  flagged_posts: number;
+  hidden_posts: number;
+  open_reports: number;
+  total_users: number;
 }
 
 export interface HealthStatus {
@@ -102,9 +172,22 @@ export interface PostInput {
   title: string;
   excerpt?: string;
   content: string;
+  content_format: ContentFormat;
+  language: LanguageCode;
   cover_image_url?: string | null;
+  photo_urls?: string[];
   category_slug?: string | null;
   tags?: string[];
   status: PostStatus;
   is_featured?: boolean;
+  is_anonymous?: boolean;
+  pseudonym?: string | null;
+  verified_role_badge?: string | null;
+  audio_url?: string | null;
+  audio_duration_seconds?: number | null;
+  sponsor_name?: string | null;
+  sponsor_description?: string | null;
+  sponsor_url?: string | null;
+  sponsor_image_url?: string | null;
+  sponsor_cta_label?: string;
 }

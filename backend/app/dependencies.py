@@ -5,6 +5,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.config import Settings, get_settings
+from app.supabase_client import get_supabase_admin
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -19,11 +20,7 @@ class AuthenticatedUser:
 
 
 async def _verify_supabase_token(token: str, settings: Settings) -> AuthenticatedUser:
-    """Verify a Supabase Auth JWT by calling Supabase Auth's /auth/v1/user endpoint.
-
-    This supports both HS256 and modern asymmetric ES256 JWT signing keys without
-    requiring manual JWT secret management.
-    """
+    """Verify a Supabase Auth JWT via Supabase Auth /auth/v1/user (supports ES256 & HS256)."""
     apikey = settings.supabase_anon_key.strip() or settings.supabase_service_role_key.strip()
     url = f"{settings.supabase_url.rstrip('/')}/auth/v1/user"
 
@@ -51,7 +48,7 @@ async def _verify_supabase_token(token: str, settings: Settings) -> Authenticate
     data = resp.json()
     meta = data.get("user_metadata") or {}
     email = data.get("email")
-    fallback_name = (email.split("@")[0] if email else "Writer")
+    fallback_name = email.split("@")[0] if email else "Writer"
     display_name = meta.get("display_name") or meta.get("full_name") or fallback_name
     username = (meta.get("username") or fallback_name).lower()
 
@@ -85,7 +82,7 @@ async def get_current_user(
     if not settings.supabase_configured:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Supabase credentials are not configured yet. Add SUPABASE_URL and keys to backend/.env to sign in and publish.",
+            detail="Supabase credentials are not configured yet. Add SUPABASE_URL and keys to backend/.env.",
         )
     if not credentials or not credentials.credentials:
         raise HTTPException(
@@ -93,3 +90,22 @@ async def get_current_user(
             detail="Authentication required. Please sign in to continue.",
         )
     return await _verify_supabase_token(credentials.credentials, settings)
+
+
+async def require_admin(
+    user: AuthenticatedUser = Depends(get_current_user),
+) -> AuthenticatedUser:
+    client = get_supabase_admin()
+    if not client:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Supabase is not configured.",
+        )
+    resp = client.table("profiles").select("role").eq("id", user.id).limit(1).execute()
+    role = resp.data[0].get("role") if resp.data else "reader"
+    if role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin privileges required to access moderation tools.",
+        )
+    return user

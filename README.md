@@ -1,114 +1,69 @@
 # Bahumukh
 
-A calm, editorial blogging platform built with **Next.js** (App Router, TypeScript, Tailwind CSS), **FastAPI** (Python, Pydantic v2), and **Supabase** (PostgreSQL, Row Level Security, Auth, Storage).
+A multi-user editorial blogging platform built with **Next.js** (App Router, TypeScript, Tailwind CSS v4, **Tiptap**), **FastAPI** (Python, Pydantic v2), and **Supabase** (PostgreSQL, Row Level Security, Auth, Storage).
 
 > **Repository:** `https://github.com/sanjaytejays/bahumukh.git`  
 > **Supabase Project Ref:** `enjlyuugobkigawrrbgf`
 
-## Architecture
+## Key Capabilities
 
+1. **Regional Languages & Focused Niche Categories**
+   - Languages: **English, Hindi (`हिन्दी`), Kannada (`ಕನ್ನಡ`), Tamil (`தமிழ்`), Marathi (`मराठी`), Bengali (`বাংলা`)**
+   - 17 categories including *Startup Post-Mortems*, *Personal Finance*, *UPSC & Exam Prep*, *Indie Fiction*, *Career & Workplace*, *Health & Medicine*, and dedicated regional-language feeds
+2. **Anonymous / Pseudonymous Verified Long-Form**
+   - Writers can toggle **Pseudonymous Mode** per post with a custom pseudonym and role badge (e.g., *Verified Engineer*, *Verified Founder*, *Verified Doctor*)
+   - Public API responses mask `author_id`, `username`, `display_name`, `avatar_url`, and `website_url`, and exclude anonymous posts from public `/u/[username]` profiles
+3. **Blog + Author-Owned Newsletter + Audio Companion**
+   - Every writer owns their subscriber list (`author_subscribers`), can **export CSV** anytime, and can **Send Newsletter** dispatches from `/dashboard`
+   - Writers can record directly in the browser (up to **2 minutes**) or upload an audio summary (`mp3/m4a/wav/ogg/webm`, max 8 MB) to the `blog-audio` Supabase Storage bucket, playable inline via the audio companion player
+4. **Tiptap Rich-Text Studio**
+   - Full open-source Tiptap editor (headings, bold/italic/underline/strike/highlight, lists, blockquote, code block, links, inline photo upload, undo/redo)
+   - Debounced **auto-save drafts** (localStorage + backend sync for signed-in drafts)
+   - Clean **Preview mode** mirroring the live article layout
+5. **Moderation, Reporting & Profanity/Spam Filter**
+   - **Report Post** button & modal on every article (`POST /api/posts/{id}/report`)
+   - Automated profanity & spam filter ([`backend/app/moderation.py`](backend/app/moderation.py)) blocks severe abuse and flags suspicious posts/comments
+   - **`/admin`** Moderation Console to review reports, hide/restore posts, or permanently delete abusive content
+6. **Discovery & SEO-Friendly URLs**
+   - Inline search bar, `⌘K` search modal, language pills, niche category pills, tag filtering, and `Anonymous Deep Dives` / `With Audio Note` toggles
+   - Clean canonical URLs: **`/post/[slug]`** and **`/u/[username]`** with dynamic Next.js `generateMetadata` (legacy `/posts/*` and `/profile/*` redirect cleanly)
+7. **Max 4 Photos Per Post & Sponsor Section**
+   - Enforced on both frontend (`X / 4 photos`) and backend (schema + HTML image count validation)
+   - Optional per-post **Sponsor Section** with sponsor name, message, photo, CTA label, and `rel="sponsored noopener noreferrer"` link
+
+## Database Migrations
+
+All migrations in `supabase/migrations/` are applied to live project `enjlyuugobkigawrrbgf`:
+
+- `0001_initial_schema.sql` — Core tables, triggers, full-text search, RLS, `blog-media` bucket
+- `0002_lock_increment_post_views.sql` — Restricted `increment_post_views` RPC to `service_role`
+- `0003_multi_user_platform.sql` — Multi-user columns, regional/niche categories, `author_subscribers`, `newsletter_dispatches`, `post_reports`, `blog-audio` bucket, updated RLS policies
+
+### Promote Yourself to Admin
+
+After signing up in the app, run this once in the Supabase SQL Editor to unlock `/admin`:
+
+```sql
+update public.profiles
+set role = 'admin'
+where username = 'your_username';
 ```
-Bahumukh/
-├── frontend/                  # Next.js editorial web app
-│   ├── src/app/               # App Router pages (feed, post reader, studio, dashboard, profile, auth)
-│   ├── src/components/        # Reusable UI (Markdown editor, comments, engagement bar, Cmd+K search)
-│   └── src/lib/               # Typed FastAPI client, Supabase browser client, types, utils
-├── backend/                   # FastAPI REST API
-│   ├── app/
-│   │   ├── routers/           # Posts, comments, categories/tags, profiles, uploads, newsletter
-│   │   ├── dependencies.py    # Supabase Auth JWT verification (/auth/v1/user)
-│   │   ├── store.py           # Supabase repository (+ safe local preview mode when keys are unset)
-│   │   └── schemas.py         # Pydantic v2 models
-│   └── tests/                 # Pytest API suite
-├── supabase/
-│   ├── migrations/
-│   │   └── 0001_initial_schema.sql  # Tables, triggers, full-text search, RPCs, RLS, storage bucket
-│   └── seed.sql               # Optional starter tags
-└── docker-compose.yml         # Optional local container orchestration
-```
 
-## Features
-
-- **Editorial Reading Experience** — Optical serif typography (`Newsreader` + `Inter` + `JetBrains Mono`), warm paper light mode and matching dark mode, full Markdown/GFM rendering, reading-time estimates, and view tracking.
-- **Discovery & Search** — Featured hero story, category filter pills, `Latest / Trending / Popular` sorting, tag filters, pagination, and `⌘K` instant search modal.
-- **Markdown Writing Studio** — Split-pane / Write / Preview modes, formatting toolbar, cover image URL or direct upload to Supabase Storage (`blog-media`), tags, category assignment, draft/publish workflow.
-- **Community & Engagement** — Likes, bookmarks, threaded comments & replies, author public profiles, share links, and newsletter subscription.
-- **Author Dashboard** — Manage published stories, drafts, saved bookmarks, and readership stats (views, likes, comments).
-- **Security by Design** — Strict Row Level Security (RLS) across every table and Storage bucket, server-side Supabase JWT verification, and input validation with Pydantic v2.
-
-## 1. Supabase Setup & MCP
-
-Your Antigravity MCP config (`~/.gemini/antigravity/mcp_config.json`) has been pointed to project `enjlyuugobkigawrrbgf`:
-
-```json
-{
-  "mcpServers": {
-    "supabase": {
-      "serverUrl": "https://mcp.supabase.com/mcp?project_ref=enjlyuugobkigawrrbgf&features=docs%2Caccount%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching%2Cfeedback%2Cnotebooks"
-    }
-  }
-}
-```
-
-1. Restart Antigravity and complete the Supabase OAuth flow (or open Settings → Customizations → **Authenticate** next to `supabase`).
-2. Run the database migration [`supabase/migrations/0001_initial_schema.sql`](supabase/migrations/0001_initial_schema.sql) in the Supabase SQL Editor (or via the Supabase MCP `apply_migration` tool once authenticated).
-3. Optionally run [`supabase/seed.sql`](supabase/seed.sql) for starter tags.
-4. *(Optional)* Install Supabase Agent Skills locally:
-   ```bash
-   npx skills add supabase/agent-skills
-   ```
-
-## 2. Environment Variables
-
-Copy the example env files and insert your Supabase project keys (from Supabase Dashboard → Project Settings → API):
+## Running Locally
 
 ```bash
-cp backend/.env.example backend/.env
-cp frontend/.env.local.example frontend/.env.local
-```
-
-- `backend/.env`:
-  - `SUPABASE_URL=https://enjlyuugobkigawrrbgf.supabase.co`
-  - `SUPABASE_ANON_KEY=<your-anon-key>`
-  - `SUPABASE_SERVICE_ROLE_KEY=<your-service-role-key>`
-- `frontend/.env.local`:
-  - `NEXT_PUBLIC_API_URL=http://localhost:8000`
-  - `NEXT_PUBLIC_SUPABASE_URL=https://enjlyuugobkigawrrbgf.supabase.co`
-  - `NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-anon-key>`
-
-> **Preview Mode:** Before live Supabase keys are added, in non-production environments the backend serves curated sample stories (`mode: "demo"` on `/api/health`) so you can explore the full editorial UI right away. Once keys are configured, all reads, writes, auth, and uploads switch directly to Supabase.
-
-## 3. Running Locally
-
-### Backend (FastAPI)
-
-```bash
+# Backend (FastAPI)
 cd backend
-uv venv .venv
-uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/uvicorn app.main:app --reload --port 8000
-```
 
-Interactive OpenAPI docs: `http://localhost:8000/docs`
-
-### Frontend (Next.js)
-
-```bash
+# Frontend (Next.js)
 cd frontend
-npm install
 npm run dev
 ```
 
-App URL: `http://localhost:3000`
-
-### Running Tests
+## Verification
 
 ```bash
-cd backend
-.venv/bin/pytest -v
-```
-
-```bash
-cd frontend
-npx tsc --noEmit && npm run build
+cd backend && .venv/bin/pytest -v
+cd frontend && npx tsc --noEmit && npm run build
 ```
